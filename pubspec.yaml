@@ -1,0 +1,59 @@
+name: eruso_app
+description: 이루소 — AI 기반 디지털 추모 서비스 플랫폼 · 영원의 기억
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management
+  provider: 6.1.5+1
+
+  # Navigation
+  go_router: ^14.0.0
+
+  # HTTP
+  http: 1.5.0
+
+  # Storage
+  shared_preferences: 2.5.3
+  flutter_secure_storage: ^9.0.0
+
+  # Image
+  cached_network_image: ^3.3.0
+  image_picker: ^1.0.0
+
+  # UI
+  shimmer: ^3.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: Pretendard
+      fonts:
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 100
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 200
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 300
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 400
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 500
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 600
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 700
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 800
+        - asset: assets/fonts/PretendardVariable.woff2
+          weight: 900

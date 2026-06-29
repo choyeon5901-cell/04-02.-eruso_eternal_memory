@@ -1,0 +1,5 @@
+analyzer:
+  errors:
+    unused_import: warning
+    unused_field: warning
+    deprecated_member_use: info
