@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Eruso 永遠の記憶",
+    "NSPhotoLibraryUsageDescription": "追悼写真をアップロードするためにフォトライブラリへのアクセスが必要です。"
+  },
+  "android": {
+    "app_name": "Eruso 永遠の記憶"
+  }
+}

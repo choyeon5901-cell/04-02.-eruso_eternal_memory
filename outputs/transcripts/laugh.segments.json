@@ -1,0 +1,20 @@
+{
+  "audio_path": "C:\\GitHub\\04-02. eruso_eternal_memory\\laugh.wav",
+  "model_size": "base",
+  "language": "ko",
+  "use_vad": true,
+  "chunk_seconds": 60,
+  "overlap_seconds": 2,
+  "files_processed": [
+    "outputs\\transcripts\\_work\\laugh\\vad\\chunk_00000_0_2006_vad_000_0_2006.wav"
+  ],
+  "segments": [
+    {
+      "source_file": "outputs\\transcripts\\_work\\laugh\\vad\\chunk_00000_0_2006_vad_000_0_2006.wav",
+      "start": 0.0,
+      "end": 1.58,
+      "text": "흐흐흐흐흐흐흐흐"
+    }
+  ],
+  "transcript_path": "outputs\\transcripts\\laugh.transcript.txt"
+}

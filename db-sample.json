@@ -1,0 +1,126 @@
+{
+  "_comment": "봉안당 샘플 DB — 실제 연동 전 테스트용. 개인정보 예시는 모두 가상입니다.",
+  "deceased": [
+    {
+      "id": "D001",
+      "name": "홍길동",
+      "birth_date": "1930-03-15",
+      "death_date": "2020-08-22",
+      "anniversary_lunar": "음력 7월 15일",
+      "anniversary_solar": "2026-08-22",
+      "building": "1관",
+      "floor": 2,
+      "room": "A",
+      "number": "023",
+      "location": "1관 2층 A구역 23호",
+      "registered_family": ["홍길순", "홍두깨"]
+    },
+    {
+      "id": "D002",
+      "name": "김영희",
+      "birth_date": "1940-11-05",
+      "death_date": "2022-04-10",
+      "anniversary_lunar": "음력 3월 10일",
+      "anniversary_solar": "2026-04-10",
+      "building": "2관",
+      "floor": 3,
+      "room": "B",
+      "number": "047",
+      "location": "2관 3층 B구역 47호",
+      "registered_family": ["김철수", "김영수"]
+    },
+    {
+      "id": "D003",
+      "name": "이순자",
+      "birth_date": "1935-06-20",
+      "death_date": "2021-12-01",
+      "anniversary_lunar": "음력 11월 1일",
+      "anniversary_solar": "2026-12-01",
+      "building": "1관",
+      "floor": 1,
+      "room": "C",
+      "number": "011",
+      "location": "1관 1층 C구역 11호",
+      "registered_family": ["이민수"]
+    },
+    {
+      "id": "D004",
+      "name": "박상철",
+      "birth_date": "1928-09-12",
+      "death_date": "2019-06-30",
+      "anniversary_lunar": "음력 5월 29일",
+      "anniversary_solar": "2026-06-30",
+      "building": "3관",
+      "floor": 2,
+      "room": "A",
+      "number": "088",
+      "location": "3관 2층 A구역 88호",
+      "registered_family": ["박미자", "박현수"]
+    },
+    {
+      "id": "D005",
+      "name": "최갑순",
+      "birth_date": "1945-02-14",
+      "death_date": "2023-09-05",
+      "anniversary_lunar": "음력 8월 1일",
+      "anniversary_solar": "2026-09-05",
+      "building": "2관",
+      "floor": 1,
+      "room": "D",
+      "number": "003",
+      "location": "2관 1층 D구역 3호",
+      "registered_family": ["최민준"]
+    }
+  ],
+  "reservations": [
+    {
+      "id": "R001",
+      "visitor_name": "홍길순",
+      "deceased_id": "D001",
+      "deceased_name": "홍길동",
+      "date": "2026-05-25",
+      "time": "10:00",
+      "type": "참배",
+      "status": "확정"
+    },
+    {
+      "id": "R002",
+      "visitor_name": "김철수",
+      "deceased_id": "D002",
+      "deceased_name": "김영희",
+      "date": "2026-05-28",
+      "time": "14:00",
+      "type": "기일 참배",
+      "status": "대기"
+    }
+  ],
+  "facility_info": {
+    "restroom": {
+      "name": "화장실",
+      "location": "각 층 엘리베이터 옆",
+      "detail": "1관·2관·3관 각 층에 위치. 장애인 화장실은 1층에 있습니다."
+    },
+    "parking": {
+      "name": "주차장",
+      "location": "건물 뒤편 지하 1·2층",
+      "detail": "방문객 2시간 무료. 초과 시 10분당 500원. 장례 당일 무제한 무료."
+    },
+    "elevator": {
+      "name": "엘리베이터",
+      "location": "각 관 입구 좌측",
+      "detail": "1관 2대, 2관 2대, 3관 1대 운영 중."
+    },
+    "hours": {
+      "name": "운영시간",
+      "weekday": "09:00 ~ 18:00",
+      "weekend": "09:00 ~ 17:00",
+      "holiday": "09:00 ~ 15:00",
+      "closed": "매주 월요일 휴관 (공휴일 제외)"
+    },
+    "entrance": {
+      "name": "입구",
+      "location": "정문: 남쪽 / 후문: 주차장 방향 북쪽",
+      "detail": "정문에서 안내데스크 이용 가능."
+    }
+  }
+}

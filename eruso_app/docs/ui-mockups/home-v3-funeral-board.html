@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 홈 — Round 3 (상조·장례식장 컨셉)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --char: #141414;
+      --navy: #121a28;
+      --gold: #c4a35a;
+      --gold-d: #9a7a3a;
+      --white: #f5f2ea;
+      --mute: rgba(245,242,234,0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      background: #080808;
+      color: var(--white);
+      padding: 36px 20px 80px;
+    }
+    .head { max-width: 1280px; margin: 0 auto 36px; }
+    .head .ey {
+      font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 12px; font-weight: 500;
+    }
+    .head h1 {
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 600; line-height: 1.35; margin-bottom: 12px;
+    }
+    .head p {
+      max-width: 62ch; font-size: 14px; font-weight: 300;
+      line-height: 1.75; color: rgba(245,242,234,0.62);
+    }
+    .refs {
+      margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .refs span {
+      font-size: 11px; padding: 6px 12px;
+      border: 1px solid rgba(196,163,90,0.35);
+      color: var(--gold); letter-spacing: 0.04em;
+    }
+
+    .row {
+      display: flex; flex-wrap: wrap; gap: 36px;
+      justify-content: center; max-width: 1280px; margin: 0 auto;
+    }
+    .col { width: 330px; }
+    .meta h2 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 24px; font-weight: 600; margin-bottom: 6px;
+    }
+    .meta .tag {
+      font-size: 11px; color: var(--gold); margin-bottom: 10px; letter-spacing: 0.06em;
+    }
+    .meta p {
+      font-size: 13px; font-weight: 300; line-height: 1.65;
+      color: rgba(245,242,234,0.58); min-height: 78px; margin-bottom: 12px;
+    }
+    .pick {
+      border: 1px solid rgba(196,163,90,0.5);
+      background: transparent; color: var(--white);
+      padding: 10px 16px; font: 500 12px/1 "Noto Sans KR", sans-serif;
+      letter-spacing: 0.08em; cursor: pointer; margin-bottom: 16px;
+    }
+    .pick:hover, .pick.active {
+      background: var(--gold); color: #111; border-color: var(--gold);
+    }
+
+    .phone {
+      width: 330px; height: 700px; border-radius: 36px; padding: 9px;
+      background: #1c1c1c;
+      box-shadow: 0 40px 90px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.05);
+    }
+    .inner {
+      width: 100%; height: 100%; border-radius: 28px;
+      overflow: hidden; position: relative; background: #000;
+    }
+    .notch {
+      position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+      width: 90px; height: 24px; background: #000; border-radius: 14px; z-index: 40;
+    }
+    .clock {
+      position: absolute; top: 14px; left: 20px; right: 20px; z-index: 35;
+      display: flex; justify-content: space-between;
+      font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.85);
+    }
+
+    /* shared dock */
+    .dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+      height: 62px;
+      display: flex; align-items: center; justify-content: space-around;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.92));
+      font-size: 10px; letter-spacing: 0.06em; color: rgba(255,255,255,0.35);
+    }
+    .dock .on { color: var(--gold); }
+
+    /* ——— G 영정 ——— */
+    .g {
+      height: 100%;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, #1a1a1a, transparent 60%),
+        #0a0a0a;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 54px 20px 72px;
+    }
+    .g-brand {
+      align-self: stretch;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 28px; padding: 0 4px;
+    }
+    .g-brand b {
+      font-family: "Noto Serif KR", serif;
+      font-size: 15px; font-weight: 600; letter-spacing: 0.2em;
+    }
+    .g-ham {
+      width: 22px; height: 11px;
+      border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; position: relative;
+    }
+    .g-ham::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 50%;
+      height: 1px; background: #ddd; transform: translateY(-50%);
+    }
+    .g-ribbon {
+      width: 56px; height: 56px; margin-bottom: 18px; position: relative;
+    }
+    .g-ribbon::before, .g-ribbon::after {
+      content: "";
+      position: absolute; top: 10px; width: 28px; height: 28px;
+      background: #111;
+      border: 1.5px solid var(--gold);
+      transform: rotate(45deg);
+    }
+    .g-ribbon::before { left: 2px; }
+    .g-ribbon::after { right: 2px; }
+    .g-ribbon span {
+      position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
+      width: 10px; height: 34px;
+      background: linear-gradient(180deg, var(--gold), #6a5220);
+      clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+    }
+    .g-frame {
+      width: 168px; height: 210px;
+      padding: 7px;
+      background: linear-gradient(145deg, #e0c878, #8a6b2e 40%, #d4b45c 70%, #6e5420);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      margin-bottom: 22px;
+    }
+    .g-frame-inner {
+      width: 100%; height: 100%;
+      border: 1px solid rgba(0,0,0,0.35);
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.05), rgba(0,0,0,0.25)),
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=600&q=80") center 15%/cover no-repeat;
+      filter: grayscale(1) contrast(1.05);
+    }
+    .g-name {
+      font-family: "Noto Serif KR", serif;
+      font-size: 28px; font-weight: 700;
+      letter-spacing: 0.18em; margin-bottom: 8px;
+    }
+    .g-name .go {
+      font-size: 16px; margin-right: 6px; color: var(--gold);
+      letter-spacing: 0.08em; font-weight: 600;
+    }
+    .g-dates {
+      font-size: 12px; letter-spacing: 0.22em;
+      color: var(--mute); margin-bottom: 16px; font-weight: 300;
+    }
+    .g-msg {
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px; color: rgba(245,242,234,0.7);
+      letter-spacing: 0.06em; margin-bottom: 22px;
+    }
+    .g-chrys {
+      width: 100%; height: 56px; margin-top: auto;
+      background:
+        linear-gradient(90deg, transparent, rgba(0,0,0,0.2), transparent),
+        url("https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=800&q=70") center/cover no-repeat;
+      opacity: 0.55; filter: grayscale(0.3) brightness(0.7);
+      mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+    }
+    .g-enter {
+      margin-top: 14px;
+      font-size: 11px; letter-spacing: 0.2em;
+      color: var(--gold); border-bottom: 1px solid rgba(196,163,90,0.55);
+      padding-bottom: 4px;
+    }
+
+    /* ——— H 부고장 ——— */
+    .h {
+      height: 100%;
+      background: #0e0e0e;
+      padding: 52px 16px 70px;
+      display: flex; flex-direction: column;
+    }
+    .h-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding: 0 6px;
+    }
+    .h-top b {
+      font-family: "Noto Serif KR", serif;
+      font-size: 14px; letter-spacing: 0.18em;
+    }
+    .h-card {
+      flex: 1;
+      background:
+        linear-gradient(180deg, rgba(18,18,18,0.4), rgba(10,10,10,0.85)),
+        url("https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=900&q=70") center 40%/cover no-repeat;
+      border: 1px solid rgba(196,163,90,0.4);
+      position: relative;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 28px 20px 24px;
+      box-shadow: 0 0 0 4px #0e0e0e, 0 0 0 5px rgba(196,163,90,0.2);
+    }
+    .h-card::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: rgba(8,8,8,0.78);
+    }
+    .h-card > * { position: relative; z-index: 1; }
+    .h-badge {
+      font-size: 11px; letter-spacing: 0.35em;
+      color: var(--gold); margin-bottom: 18px; font-weight: 500;
+    }
+    .h-photo {
+      width: 112px; height: 140px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      margin-bottom: 18px;
+      background:
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=500&q=80") center 20%/cover no-repeat;
+      filter: grayscale(1);
+    }
+    .h-name {
+      font-family: "Noto Serif KR", serif;
+      font-size: 26px; font-weight: 700;
+      letter-spacing: 0.2em; margin-bottom: 6px;
+    }
+    .h-rel {
+      font-size: 12px; color: var(--mute); margin-bottom: 16px; font-weight: 300;
+    }
+    .h-line {
+      width: 40px; height: 1px; background: var(--gold); margin-bottom: 16px; opacity: 0.7;
+    }
+    .h-body {
+      text-align: center;
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px; line-height: 1.9;
+      color: rgba(245,242,234,0.78); margin-bottom: 18px;
+    }
+    .h-meta {
+      width: 100%;
+      border-top: 1px solid rgba(196,163,90,0.25);
+      padding-top: 14px;
+      font-size: 11px; color: rgba(245,242,234,0.5);
+      line-height: 1.8; text-align: center; font-weight: 300;
+    }
+    .h-meta strong { color: var(--gold); font-weight: 500; }
+    .h-actions {
+      margin-top: 12px; display: flex; gap: 8px; width: 100%;
+    }
+    .h-actions button {
+      flex: 1; height: 42px;
+      font-size: 12px; font-weight: 500; letter-spacing: 0.04em;
+      border: 1px solid rgba(196,163,90,0.45);
+      background: rgba(196,163,90,0.12); color: var(--white);
+    }
+    .h-actions button.pri {
+      background: var(--gold); color: #111; border-color: var(--gold);
+    }
+
+    /* ——— I 빈소 ——— */
+    .i {
+      height: 100%; position: relative; background: #050505;
+    }
+    .i-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.35) 35%, rgba(5,5,5,0.88) 75%, #050505 100%),
+        url("https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+      filter: saturate(0.45) brightness(0.55);
+    }
+    /* fallback if candle photo fails — dark altar feel via second layer */
+    .i-altar {
+      position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%);
+      width: 200px; height: 240px; z-index: 2;
+    }
+    .i-portrait-stand {
+      position: absolute; left: 50%; top: 18%; transform: translateX(-50%);
+      width: 120px; height: 150px; z-index: 3;
+      padding: 5px;
+      background: linear-gradient(160deg, #d4b45c, #6e5420);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+    }
+    .i-portrait-stand > div {
+      width: 100%; height: 100%;
+      background:
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=500&q=80") center 15%/cover no-repeat;
+      filter: grayscale(1);
+    }
+    .i-flowers {
+      position: absolute; left: 0; right: 0; bottom: 100px; height: 90px; z-index: 2;
+      background:
+        url("https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=900&q=70") center/cover no-repeat;
+      opacity: 0.7; filter: brightness(0.65) saturate(0.6);
+      mask-image: linear-gradient(180deg, transparent, #000 30%, #000 80%, transparent);
+    }
+    .i-top {
+      position: relative; z-index: 4;
+      padding: 54px 22px 0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .i-top b {
+      font-family: "Noto Serif KR", serif;
+      font-size: 14px; letter-spacing: 0.2em;
+    }
+    .i-copy {
+      position: absolute; left: 24px; right: 24px; bottom: 86px; z-index: 4;
+      text-align: center;
+    }
+    .i-copy .nm {
+      font-family: "Noto Serif KR", serif;
+      font-size: 30px; font-weight: 700;
+      letter-spacing: 0.16em; margin-bottom: 8px;
+    }
+    .i-copy .sub {
+      font-size: 12px; color: var(--mute); letter-spacing: 0.08em;
+      margin-bottom: 18px; font-weight: 300;
+    }
+    .i-cta {
+      width: 100%; height: 48px;
+      border: 1px solid rgba(196,163,90,0.6);
+      background: rgba(0,0,0,0.45);
+      color: var(--white);
+      font: 500 13px/1 "Noto Sans KR", sans-serif;
+      letter-spacing: 0.12em;
+      backdrop-filter: blur(6px);
+    }
+
+    .fb {
+      max-width: 1280px; margin: 44px auto 0;
+      border-top: 1px solid rgba(196,163,90,0.2); padding-top: 24px;
+    }
+    .fb h3 {
+      font-family: "Noto Serif KR", serif; font-size: 22px; margin-bottom: 8px;
+    }
+    .fb p {
+      font-size: 13px; font-weight: 300; color: rgba(245,242,234,0.55); line-height: 1.65;
+    }
+    #sel { margin-top: 12px; color: var(--gold); font-size: 13px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <div class="ey">Eruso · Round 3 · Funeral industry language</div>
+    <h1>상조·장례식장에서 익숙한 문법으로.<br/>디지털 추모관의 품격.</h1>
+    <p>
+      모바일 부고장·영정·근조 리본·백국화·검정·골드 — 업계가 조문객에게 신뢰를 줄 때 쓰는 시각 언어를
+      이루소 홈 첫 화면에 옮겼습니다. 일러스트가 아니라 실사·프레임·서체로 엄숙함을 냅니다.
+    </p>
+    <div class="refs">
+      <span>영정사진</span>
+      <span>근조 리본</span>
+      <span>부고장</span>
+      <span>백국화</span>
+      <span>검정×골드</span>
+      <span>故 · 명복</span>
+    </div>
+  </header>
+
+  <div class="row">
+    <!-- G -->
+    <article class="col">
+      <div class="meta">
+        <h2>G. 영정</h2>
+        <div class="tag">장례식장 영정 게시 · 근조 리본</div>
+        <p>검정 바탕, 골드 액자 영정, 근조 리본, 故 성함, 생몰년, 「삼가 고인의 명복을 빕니다」. 상조·빈소에서 가장 먼저 보이는 장면.</p>
+        <button class="pick" type="button" data-pick="G">G 선택</button>
+      </div>
+      <div class="phone"><div class="inner">
+        <div class="notch"></div>
+        <div class="clock"><span>9:41</span><span>●●</span></div>
+        <div class="g">
+          <div class="g-brand"><b>이루소</b><div class="g-ham"></div></div>
+          <div class="g-ribbon" aria-hidden="true"><span></span></div>
+          <div class="g-frame"><div class="g-frame-inner"></div></div>
+          <div class="g-name"><span class="go">故</span>김영숙</div>
+          <div class="g-dates">1942. 3. 12  —  2024. 11. 8</div>
+          <div class="g-msg">삼가 고인의 명복을 빕니다</div>
+          <div class="g-chrys"></div>
+          <div class="g-enter">추모관 입장</div>
+        </div>
+        <div class="dock">
+          <span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span>
+        </div>
+      </div></div>
+    </article>
+
+    <!-- H -->
+    <article class="col">
+      <div class="meta">
+        <h2>H. 부고장</h2>
+        <div class="tag">모바일 부고 카드 · 국화 배경</div>
+        <p>예지부고·카카오부고류의 ‘국화 부고’ 레이아웃. 영정+성함+짧은 조의문+메타. 조문객이 이미 익숙한 정보 구조.</p>
+        <button class="pick" type="button" data-pick="H">H 선택</button>
+      </div>
+      <div class="phone"><div class="inner">
+        <div class="notch"></div>
+        <div class="clock"><span>9:41</span><span>●●</span></div>
+        <div class="h">
+          <div class="h-top"><b>이루소</b><div class="g-ham"></div></div>
+          <div class="h-card">
+            <div class="h-badge">訃告</div>
+            <div class="h-photo"></div>
+            <div class="h-name">故 김영숙</div>
+            <div class="h-rel">향년 82세</div>
+            <div class="h-line"></div>
+            <div class="h-body">
+              평생을 가족과 이웃을 위해<br/>따뜻한 정을 나누셨습니다.<br/>영원한 기억으로 모십니다.
+            </div>
+            <div class="h-meta">
+              <strong>추모관</strong> · 이루소 디지털 메모리얼<br/>
+              상주 김○○ 외 유족 일동
+            </div>
+          </div>
+          <div class="h-actions">
+            <button type="button">공유</button>
+            <button class="pri" type="button">추모하기</button>
+          </div>
+        </div>
+        <div class="dock">
+          <span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span>
+        </div>
+      </div></div>
+    </article>
+
+    <!-- I -->
+    <article class="col">
+      <div class="meta">
+        <h2>I. 빈소</h2>
+        <div class="tag">제단 · 백국화 · 영정 봉안</div>
+        <p>빈소에 들어선 첫 시야 — 영정이 위에, 국화가 아래에. UI는 최소화하고 ‘공간’으로 압도. 웅장함·엄숙함 강조안.</p>
+        <button class="pick" type="button" data-pick="I">I 선택</button>
+      </div>
+      <div class="phone"><div class="inner">
+        <div class="notch"></div>
+        <div class="clock"><span>9:41</span><span>●●</span></div>
+        <div class="i">
+          <div class="i-bg"></div>
+          <div class="i-top"><b>이루소</b><div class="g-ham"></div></div>
+          <div class="i-portrait-stand"><div></div></div>
+          <div class="i-flowers"></div>
+          <div class="i-copy">
+            <div class="nm">故 김영숙</div>
+            <div class="sub">삼가 고인의 명복을 빕니다</div>
+            <button class="i-cta" type="button">추모관 입장</button>
+          </div>
+        </div>
+        <div class="dock">
+          <span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span>
+        </div>
+      </div></div>
+    </article>
+  </div>
+
+  <section class="fb">
+    <h3>선택해 주세요</h3>
+    <p>
+      G(영정) / H(부고장) / I(빈소) 중 하나, 또는 「G의 영정 + H의 부고 정보구조」처럼 섞어 주시면
+      Round 4로 확정 시안을 다듬은 뒤 구현에 들어갑니다.
+    </p>
+    <div id="sel">아직 선택 없음</div>
+  </section>
+
+  <script>
+    const sel = document.getElementById("sel");
+    document.querySelectorAll(".pick").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".pick").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        sel.textContent = "선택: " + b.dataset.pick + " — 채팅에 수정 포인트를 알려주세요.";
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "Eruso Eternal Memory",
+    "slug": "eruso-app",
+    "version": "1.2.3",
+    "orientation": "default",
+    "scheme": "eruso",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1F3556"
+    },
+    "locales": {
+      "ko": "./locales/native/ko.json",
+      "en": "./locales/native/en.json",
+      "zh": "./locales/native/zh.json",
+      "ja": "./locales/native/ja.json",
+      "hi": "./locales/native/hi.json"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "kr.co.eruso.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1F3556"
+      },
+      "package": "kr.co.eruso.app",
+      "versionCode": 12016,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "usesCleartextTraffic": true
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-video",
+      "expo-screen-orientation",
+      "expo-navigation-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "?? ??? ??????? ??? ??????? ????????????"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0e9fe906-77af-4c00-8b62-0198f492ed74"
+      },
+      "kakaoRestApiKey": "50e7216fc2ffc834343bfaf5228b8a22",
+      "naverClientId": "",
+      "googleClientId": "",
+      "webBaseUrl": "https://erum2026.co.kr",
+      "webPricingUrl": "https://erum2026.co.kr/pricing",
+      "webPointsUrl": "https://erum2026.co.kr/points",
+      "webTermsUrl": "https://erum2026.co.kr/help/terms",
+      "webPrivacyUrl": "https://erum2026.co.kr/help/privacy",
+      "webSupportUrl": "https://erum2026.co.kr/consultation",
+      "webPaySubUrl": "https://erum2026.co.kr/payment/subscription",
+      "webPayPointsUrl": "https://erum2026.co.kr/payment/points"
+    },
+    "owner": "eruso"
+  }
+}

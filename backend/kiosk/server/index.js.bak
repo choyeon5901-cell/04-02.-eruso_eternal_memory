@@ -1,0 +1,1179 @@
+/**
+ * kiosk-server/index.js
+ * 키오스크 백엔드 API 서버 (Express, port 3002)
+ *
+ * [파이프라인 흐름]
+ *   음성 입력
+ *     ↓ 1단계: STT  (faster-whisper 로컬 or gsk 클라우드)
+ *     ↓ 2단계: 방언/아동 교정  (dialect-map.json)
+ *     ↓ 3단계: NLP 의도 분류  (nlp-intent.js)
+ *     ↓ 4단계: DB 조회  (db-connector.js → MariaDB/JSON)
+ *     ↓ [응답] 화면 표시 + 자동 페이지 이동  ← TTS 제거, UI 네비게이션
+ *
+ * POST /api/stt          — 음성 → STT → NLP → DB → {action} 반환
+ * POST /api/text-pipeline — 텍스트 직접 입력 (STT 우회, 테스트용)
+ * POST /api/staff-call   — 직원 호출
+ * GET  /api/health       — 헬스체크
+ * GET  /api/location     — 봉안함 위치 검색
+ * GET  /api/anniversary  — 기일 조회
+ * GET  /api/facility     — 시설 정보
+ * GET  /api/reservations — 예약 현황
+ */
+
+// .env.kiosk 직접 파싱 (dotenv 패키지 없이, 없어도 무시)
+(function loadEnvKiosk() {
+  try {
+    var _p = require('path').join(__dirname, '..', '.env.kiosk');
+    if (!require('fs').existsSync(_p)) return;
+    require('fs').readFileSync(_p, 'utf-8').split(/\r?\n/).forEach(function(line) {
+      var m = line.match(/^\s*([^#=\s][^=]*)=(.*)/);
+      if (m && !process.env[m[1].trim()]) process.env[m[1].trim()] = m[2].trim();
+    });
+    console.log('[kiosk] .env.kiosk 로드 OK');
+  } catch(_) {}
+})();
+
+const express  = require('express');
+const multer   = require('multer');
+const path     = require('path');
+const fs       = require('fs');
+const os       = require('os');
+const cors     = require('cors');
+const { } = require('child_process'); // spawnSync removed
+
+// ─── 프로젝트 모듈 ────────────────────────────────────────────────────────────
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+const { classify }    = require(path.join(PROJECT_ROOT, 'nlp-intent.js'));
+const { isChildSpeech } = require(path.join(PROJECT_ROOT, 'tts-response.js'));
+const _dbModule = require(path.join(PROJECT_ROOT, 'db-connector.js'));
+const { query: dbQuery } = _dbModule;
+
+const _dbFile = path.join(PROJECT_ROOT, 'db-sample.json');
+function _loadDB() {
+  try { return JSON.parse(fs.readFileSync(_dbFile, 'utf-8')); }
+  catch(e) { console.error('[db] 로드 실패:', e.message); return null; }
+}
+const searchByName    = (name) => _dbModule.searchByName(name, _loadDB());
+const getAnniversary  = (name) => _dbModule.getAnniversary(name, _loadDB());
+const getReservations = (name) => _dbModule.getReservations(name, _loadDB());
+const getFacilityInfo = (type) => _dbModule.getFacilityInfo(type, _loadDB());
+
+// ─── 방언 교정 ────────────────────────────────────────────────────────────────
+const DIALECT_MAP_PATH = path.join(PROJECT_ROOT, 'dialect-map.json');
+let _dialectRules = null, _dialectMtime = 0;
+
+function _loadDialectRules() {
+  if (!fs.existsSync(DIALECT_MAP_PATH)) return null;
+  const mtime = fs.statSync(DIALECT_MAP_PATH).mtimeMs;
+  if (_dialectRules && mtime === _dialectMtime) return _dialectRules;
+  const map = JSON.parse(fs.readFileSync(DIALECT_MAP_PATH, 'utf-8'));
+  const buildRules = (obj) =>
+    Object.entries(obj || {}).sort(([a],[b]) => b.length - a.length)
+      .map(([from, to]) => {
+        try {
+          const pattern = from.length <= 4
+            ? new RegExp(`(?<![가-힣])${from}(?![가-힣])`, 'g')
+            : new RegExp(from, 'g');
+          return { pattern, to };
+        } catch { return { pattern: null, literal: from, to }; }
+      });
+  _dialectRules = {
+    phonetic: buildRules(map.phonetic_corrections),
+    mishear:  buildRules(map.common_mishearings),
+  };
+  _dialectMtime = mtime;
+  return _dialectRules;
+}
+
+function applyDialectCorrection(text) {
+  const rules = _loadDialectRules();
+  if (!rules) return text;
+  let r = text;
+  const apply = (list) => list.forEach(rule => {
+    if (rule.pattern) r = r.replace(rule.pattern, rule.to);
+    else while (r.includes(rule.literal)) r = r.replace(rule.literal, rule.to);
+  });
+  apply(rules.mishear);
+  apply(rules.phonetic);
+  return r;
+}
+
+// ─── 이름 추출 ────────────────────────────────────────────────────────────────
+const NAME_BLACKLIST = new Set([
+  '봉안','공안','추모','위패','납골','유골','안치','참배',
+  '봉안함','봉안당','유골함','안치함','위패함',           // 3글자 도메인어 추가
+  '화장','기일','제사','이장','직원','시설','위치','안내',
+  '어디','여기','저기','그쪽','이쪽','저쪽',
+  '할아버지','할머니','아버지','어머니','아내','남편',
+  '아저씨','아주머니','유가족','상주',
+  '찾아줘','알려줘','알려주','가르쳐','어디예요','어디있',  // 동사구 실수 방지
+]);
+function extractPersonName(text, intent = 'location') {
+  const honorific = text.match(/([가-힣]{2,4})(?:님|씨)\b/);
+  if (honorific && !NAME_BLACKLIST.has(honorific[1])) return honorific[1];
+  const possessive = text.match(/([가-힣]{2,4})(?:의|네)\s*(?:봉안함?|위패|유골함?|안치함?)/);
+  if (possessive && !NAME_BLACKLIST.has(possessive[1])) return possessive[1];
+  if (intent === 'anniversary') {
+    const anniv = text.match(/([가-힣]{2,4})\s*(?:기일|제삿날|제사날|기제사)/);
+    if (anniv && !NAME_BLACKLIST.has(anniv[1])) return anniv[1];
+  }
+  // loose: "이름 + 봉안함/위패/유골함" 또는 "이름 + 봉안/찾아" 패턴
+  const loose1 = text.match(/([가-힣]{2,4})\s*(?:봉안함|위패|유골함|봉안당|납골함)/);
+  if (loose1 && !NAME_BLACKLIST.has(loose1[1])) return loose1[1];
+  const loose2 = text.match(/([가-힣]{2,4})\s*(?:봉안|찾아)/);
+  if (loose2 && !NAME_BLACKLIST.has(loose2[1])) return loose2[1];
+  // 이름만 단독 발화: 2~4글자 한국어가 전부인 경우 (공백 포함 가능)
+  const nameOnly = text.trim().match(/^([가-힣]{2,4})(?:\s+[가-힣]{1,2})?$/);
+  if (nameOnly && !NAME_BLACKLIST.has(nameOnly[1])) return nameOnly[0].replace(/\s/g, '');
+  return null;
+}
+
+function normalizeKoreanNameValue(value = "") {
+  return String(value || "")
+    .replace(/[^가-힣]/g, "")
+    .trim();
+}
+
+function collectRowsWithName(data, out = [], seen = new Set()) {
+  if (!data || typeof data !== 'object') return out;
+  if (seen.has(data)) return out;
+  seen.add(data);
+
+  if (Array.isArray(data)) {
+    data.forEach((item) => collectRowsWithName(item, out, seen));
+    return out;
+  }
+
+  if (typeof data.name === 'string' && normalizeKoreanNameValue(data.name)) {
+    out.push(data);
+  }
+
+  Object.values(data).forEach((value) => {
+    if (value && typeof value === 'object') {
+      collectRowsWithName(value, out, seen);
+    }
+  });
+
+  return out;
+}
+
+function simpleNameSimilarity(a = "", b = "") {
+  const x = normalizeKoreanNameValue(a);
+  const y = normalizeKoreanNameValue(b);
+
+  if (!x || !y) return 0;
+  if (x === y) return 1;
+
+  let score = 0;
+
+  if (x.length === y.length) score += 0.2;
+  if (x[0] && y[0] && x[0] === y[0]) score += 0.35;
+
+  const maxLen = Math.max(x.length, y.length);
+  const minLen = Math.min(x.length, y.length);
+
+  let samePos = 0;
+  for (let i = 0; i < minLen; i += 1) {
+    if (x[i] === y[i]) samePos += 1;
+  }
+
+  score += (samePos / maxLen) * 0.45;
+
+  if (x.includes(y) || y.includes(x)) {
+    score += 0.2;
+  }
+
+  return Math.min(score, 1);
+}
+
+async function findSimilarPersonCandidates(inputName, qType) {
+  const heardName = normalizeKoreanNameValue(inputName);
+  if (!heardName) return [];
+
+  const db = _loadDB();
+  const rows = collectRowsWithName(db);
+
+  const candidates = [];
+
+  for (const row of rows) {
+    const rowName = normalizeKoreanNameValue(row.name);
+    if (!rowName) continue;
+
+    const score = simpleNameSimilarity(heardName, rowName);
+    const isExact = heardName === rowName;
+
+    // 정확 일치 또는 성/끝 글자가 비슷한 3글자 이름 후보
+    const likelyKoreanName =
+      heardName.length >= 2 &&
+      rowName.length >= 2 &&
+      heardName[0] === rowName[0] &&
+      heardName[heardName.length - 1] === rowName[rowName.length - 1];
+
+    if (!isExact && score < 0.68 && !likelyKoreanName) continue;
+
+    try {
+      const raw = await dbQuery(qType, { name: rowName });
+
+      if (raw?.found) {
+        let item = null;
+
+        if (qType === "search" && raw.results?.[0]) {
+          const r = raw.results[0];
+
+          item = {
+            name: r.name,
+            full_location: r.full_location,
+            location: r.full_location,
+            building: r.building,
+            floor: r.floor,
+            room: r.room,
+            number: r.number,
+            memorial_room_id: r.memorial_room_id || null,
+            room_id: r.memorial_room_id || null,
+            match_score: score,
+            exact: isExact,
+            reason: isExact ? "인식된 이름과 정확히 일치" : "발음이 비슷한 이름",
+          };
+        } else if (qType === "anniversary") {
+          item = {
+            name: raw.name || rowName,
+            date: raw.anniversary_lunar || raw.anniversary_solar_display || "",
+            dday: raw.dday ?? null,
+            match_score: score,
+            exact: isExact,
+            reason: isExact ? "인식된 이름과 정확히 일치" : "발음이 비슷한 이름",
+          };
+        }
+
+        if (item) candidates.push(item);
+      }
+    } catch (_) {}
+  }
+
+  const dedup = new Map();
+  for (const c of candidates) {
+    if (!dedup.has(c.name)) dedup.set(c.name, c);
+  }
+
+  return Array.from(dedup.values())
+    .sort((a, b) => {
+      if (a.exact && !b.exact) return -1;
+      if (!a.exact && b.exact) return 1;
+      return Number(b.match_score || 0) - Number(a.match_score || 0);
+    })
+    .slice(0, 5);
+}
+
+// ─── 의도 → 화면 액션 매핑 ────────────────────────────────────────────────────
+/**
+ * 파이프라인 결과를 프론트엔드 UI 액션으로 변환
+ *
+ * action 타입:
+ *   navigate   — 해당 URL로 자동 이동
+ *   show_card  — 현재 화면에 결과 카드 표시
+ *   ask_input  — 추가 입력 요청 (이름/날짜)
+ *   staff_call — 직원 호출 알림
+ */
+function buildAction(intent, subKey, vars, childMode) {
+  const name     = vars.name     || null;
+  const location = vars.location || null;
+  const roomId   = vars.room_id  || null;
+  const date     = vars.date     || null;
+
+  switch (intent) {
+
+    case 'location_query':
+      if (subKey === 'choose_person') {
+        return {
+          type: 'choose_person',
+          url: '/kiosk/location',
+          candidates: vars.candidates || [],
+          display: {
+            title: '성함을 확인해 주세요',
+            content: `"${vars.heard_name || ''}"로 들었습니다. 찾으시는 분을 선택해 주세요.`,
+            icon: '👥',
+          },
+          speak: '비슷한 성함이 여러 명 있습니다. 화면에서 찾으시는 분을 선택해 주세요.',
+        };
+      }
+
+      if (subKey === 'found' && location) {
+        return {
+          type:    'navigate',
+          url:     '/kiosk/location',
+          // 결과를 query param으로 전달하여 KioskLocationPage에서 바로 표시
+          params:  { name, location,
+                     building: vars.building || null,
+                     floor:    vars.floor    || null,
+                     room:     vars.room     || null,
+                     number:   vars.number   || null,
+                     room_id:  roomId },
+          display: {
+            title:   `${name || '고인'}님 봉안함 위치`,
+            content: location,
+            icon:    '📍',
+          },
+          // 브라우저 내장 TTS 안내문 (외부 API 불필요)
+          speak: `${name || '고인'}님의 봉안함은 ${location}입니다.`,
+        };
+      }
+      if (subKey === 'not_found') {
+        return {
+          type:    'show_card',
+          display: { title: '검색 결과 없음', content: `'${name}' 검색 결과가 없습니다. 안내데스크에 문의해 주세요.`, icon: '⚠️' },
+          speak:   `${name || '입력하신 이름'}으로 검색된 봉안함이 없습니다. 안내데스크에 문의해 주세요.`,
+        };
+      }
+      // 이름을 말하지 않은 경우
+      return {
+        type:    'ask_input',
+        field:   'name',
+        url:     '/kiosk/location',
+        display: { title: '봉안함 위치 안내', content: '찾으시는 분의 성함을 말씀해 주시거나 입력해 주세요.', icon: '📍' },
+        speak:   '찾으시는 분의 성함을 말씀해 주세요.',
+      };
+
+    case 'anniversary':
+      if (subKey === 'choose_person') {
+        return {
+          type: 'choose_person',
+          url: '/kiosk/anniversary',
+          intentHint: 'anniversary',
+          candidates: vars.candidates || [],
+          display: {
+            title: '성함을 확인해 주세요',
+            content: `"${vars.heard_name || ''}"로 들었습니다. 찾으시는 분을 선택해 주세요.`,
+            icon: '👥',
+          },
+          speak: '비슷한 성함이 여러 명 있습니다. 화면에서 찾으시는 분을 선택해 주세요.',
+        };
+      }
+
+      if (subKey === 'found' && date) {
+        return {
+          type:    'show_card',
+          url:     '/kiosk/anniversary',
+          display: {
+            title:   `${name || '고인'}님 기일`,
+            content: date,
+            dday:    vars.dday ?? null,
+            icon:    '📅',
+          },
+          speak: `${name || '고인'}님의 기일은 ${date}입니다.${vars.dday != null
+            ? (Number(vars.dday) === 0 ? ' 오늘이 기일입니다.'
+             : Number(vars.dday) > 0  ? ` 기일까지 ${vars.dday}일 남았습니다.`
+                                       : ` 기일로부터 ${Math.abs(Number(vars.dday))}일이 지났습니다.`)
+            : ''}`,
+        };
+      }
+
+      return {
+        type:    'ask_input',
+        field:   'name',
+        url:     '/kiosk/anniversary',
+        intentHint: 'anniversary',
+        display: {
+          title:   '기일 확인',
+          content: '고인의 성함을 말씀해 주시거나 입력해 주세요.',
+          icon:    '📅',
+        },
+        speak:   '기일을 확인할 분의 성함을 말씀해 주세요.',
+      };
+  }
+}
+
+function normalizeSttMishearing(text = "") {
+  let value = String(text || "").trim();
+
+  const corrections = [
+    ["이 일을 확인하고 싶어요", "기일을 확인하고 싶어요"],
+    ["이 일을 확인하고 싶어", "기일을 확인하고 싶어"],
+    ["이 일 확인하고 싶어요", "기일 확인하고 싶어요"],
+    ["이 일 확인하고 싶어", "기일 확인하고 싶어"],
+    ["일 확인하고 싶어", "기일 확인하고 싶어"],
+    ["일 확인하고 싶어요", "기일 확인하고 싶어요"],
+    ["기일확인", "기일 확인"],
+    ["기일 화긴", "기일 확인"],
+    ["제삿날", "기일"],
+    ["제사날", "기일"],
+  ];
+
+  for (const [wrong, right] of corrections) {
+    value = value.replaceAll(wrong, right);
+  }
+
+  return value;
+}
+
+// ─── 공통 파이프라인 (STT 결과 → 응답 빌드) ──────────────────────────────────
+async function runTextPipeline(rawText, options = {}) {
+  const confidence = Number(options.confidence ?? 0);
+  const modelsTried = Array.isArray(options.modelsTried) ? options.modelsTried : [];
+  const intentHint = options.intentHint || null;
+
+  // 0) STT 오인식 보정
+  rawText = normalizeSttMishearing(rawText || "");
+  if (!rawText.trim()) {
+    return {
+      success: false,
+      stt: {
+        success: false,
+        raw_text: "",
+        corrected_text: "",
+        confidence,
+        models_tried: modelsTried,
+      },
+      nlp: {
+        intent: "unknown",
+        confidence,
+        intent_info: { label: "인식 실패" },
+      },
+      db: {
+        sub_key: "stt_empty",
+        vars: {},
+        found: false,
+        raw: null,
+      },
+      action: {
+        type: "retry",
+        url: null,
+        display: {
+          title: "다시 말씀해 주세요",
+          content: "음성이 정확히 인식되지 않았습니다. 조금 더 크고 천천히 말씀해 주세요.",
+          icon: "🎤",
+        },
+        speak: "음성이 정확히 인식되지 않았습니다. 다시 말씀해 주세요.",
+      },
+      child_mode: false,
+    };
+  }
+
+  // 1) 방언/아동 교정
+  const corrected = applyDialectCorrection(rawText);
+  const childMode = isChildSpeech(rawText, corrected);
+
+  // 2) STT 객체를 먼저 만든다. 이후에는 무조건 이 stt만 사용.
+  const stt = {
+    success: true,
+    raw_text: rawText || "",
+    corrected_text: corrected || rawText || "",
+    confidence,
+    models_tried: modelsTried,
+  };
+
+  // 3) NLP 의도 분류
+  const nlp = classify(stt.corrected_text);
+
+  // intentHint는 화면/버튼에서 넘어온 명시적 의도이므로 NLP 결과보다 우선한다.
+  // 예: 사용자가 "기일 확인" 화면에서 이름만 "홍길동"이라고 말하면 location_query가 아니라 anniversary로 처리해야 함.
+  if (intentHint) {
+    nlp.intent = intentHint;
+    nlp.confidence = 1;
+    nlp.intent_info = nlp.intent_info || {};
+    nlp.intent_info.label =
+      intentHint === 'anniversary'
+        ? '기일 확인'
+        : intentHint === 'location_query'
+          ? '위치 문의'
+          : intentHint;
+    nlp.intent_info.forced_by_intent_hint = true;
+  }
+
+  // 4) DB 조회
+  let subKey = "default";
+  let vars = {};
+  let dbRaw = null;
+
+  // 교정된 텍스트에서 이름 추출 시도, 실패 시 원본 raw에서 재시도
+  let personName = extractPersonName(stt.corrected_text, nlp.intent);
+
+  if (!personName && stt.raw_text && stt.raw_text !== stt.corrected_text) {
+    personName = extractPersonName(stt.raw_text, nlp.intent);
+  }
+
+  // 이름만 발화(intent=unknown)인데 DB에 있으면 → location_query로 자동 처리
+  if (!intentHint && personName && nlp.intent === 'unknown') {
+    const probe = await dbQuery('search', { name: personName });
+    if (probe.found) {
+      nlp.intent = 'location_query';
+    }
+  }
+
+  if (personName && ["location_query", "anniversary"].includes(nlp.intent)) {
+    const qType = nlp.intent === "anniversary" ? "anniversary" : "search";
+
+    // DB 이름 후보를 먼저 확인한다.
+    // 정확 일치가 있더라도 발음이 비슷한 이름이 같이 있으면 자동 판단하지 않고 선택 화면으로 보낸다.
+    const candidates = await findSimilarPersonCandidates(personName, qType);
+
+    if (candidates.length > 1) {
+      subKey = "choose_person";
+      vars = {
+        heard_name: personName,
+        candidates,
+      };
+    } else if (candidates.length === 1) {
+      const selected = candidates[0];
+      personName = selected.name;
+
+      dbRaw = await dbQuery(qType, { name: personName });
+
+      if (dbRaw.found) {
+        if (qType === "search" && dbRaw.results?.[0]) {
+          const r = dbRaw.results[0];
+          subKey = "found";
+          vars = {
+            name: r.name,
+            location: r.full_location,
+            building: r.building,
+            floor: r.floor,
+            room: r.room,
+            number: r.number,
+            room_id: r.memorial_room_id || null,
+          };
+        } else if (qType === "anniversary") {
+          subKey = "found";
+          vars = {
+            name: dbRaw.name,
+            date: dbRaw.anniversary_lunar || dbRaw.anniversary_solar_display || "",
+            dday: dbRaw.dday ?? null,
+          };
+        }
+      } else {
+        subKey = "not_found";
+        vars = { name: personName };
+      }
+    } else {
+      dbRaw = await dbQuery(qType, { name: personName });
+
+      if (dbRaw.found) {
+        if (qType === "search" && dbRaw.results?.[0]) {
+          const r = dbRaw.results[0];
+          subKey = "found";
+          vars = {
+            name: r.name,
+            location: r.full_location,
+            building: r.building,
+            floor: r.floor,
+            room: r.room,
+            number: r.number,
+            room_id: r.memorial_room_id || null,
+          };
+        } else if (qType === "anniversary") {
+          subKey = "found";
+          vars = {
+            name: dbRaw.name,
+            date: dbRaw.anniversary_lunar || dbRaw.anniversary_solar_display || "",
+            dday: dbRaw.dday ?? null,
+          };
+        }
+      } else {
+        subKey = "not_found";
+        vars = { name: personName };
+      }
+    }
+  } else if (nlp.intent === "location_query" && !personName) {
+    subKey = "ask_name";
+  } else if (nlp.intent === "anniversary" && !personName) {
+    subKey = "ask_name";
+  } else if (nlp.intent === "facility_info") {
+    const typeMap = {
+      "화장실": "restroom",
+      "주차": "parking",
+      "엘리베이터": "elevator",
+      "운영": "hours",
+      "입구": "entrance",
+    };
+
+    const ft = Object.entries(typeMap).find(([kw]) => stt.corrected_text.includes(kw))?.[1];
+    const facRes = await dbQuery("facility", { type: ft });
+
+    if (facRes?.location) {
+      subKey = ft || "default";
+      vars = {
+        location: facRes.location,
+        detail: facRes.detail,
+      };
+    }
+  }
+
+  // 5) 화면 액션 빌드
+  const action = buildAction(nlp.intent, subKey, vars, childMode);
+
+  return {
+    success: true,
+
+    // STT 레이어
+    stt,
+
+    // NLP 레이어
+    nlp: {
+      intent: nlp.intent,
+      confidence: nlp.confidence ?? confidence,
+      intent_info: nlp.intent_info,
+    },
+
+    // DB 레이어
+    db: {
+      sub_key: subKey,
+      vars,
+      found: dbRaw?.found ?? (subKey === "found"),
+      raw: dbRaw,
+    },
+
+    // UI 액션
+    action,
+
+    // 아동 발화 여부
+    child_mode: childMode,
+  };
+}
+
+// ─── Express 설정 ─────────────────────────────────────────────────────────────
+const app  = express();
+const PORT = process.env.KIOSK_PORT || 3002;
+
+// ─── STT 모드 스위치 ────────────────────────────────────────────────
+// STT_FALLBACK_MODE 환경변수로 제어:
+//   "local"  (Default) : 로컴 Whisper(3003)만 사용. 무료. 서버 꼬지면 오류.
+//   "openai"           : 로컴 실패 시 OpenAI Whisper-1 자동 폴백. OPENAI_API_KEY 필수.
+const STT_FALLBACK_MODE = (process.env.STT_FALLBACK_MODE || 'local').toLowerCase();
+const OPENAI_API_KEY    = process.env.OPENAI_API_KEY || null;
+
+// 모드 확인 로그
+console.log('[STT] 폴백 모드:', STT_FALLBACK_MODE,
+  STT_FALLBACK_MODE === 'openai'
+    ? (OPENAI_API_KEY ? '(키 설정 OK)' : '(⚠️ OPENAI_API_KEY 없음!)')
+    : '(로컴 Whisper만 사용)');
+
+const UPLOAD_DIR = path.join(os.tmpdir(), 'kiosk-uploads');
+if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+app.use(cors({ origin: '*', methods: ['GET','POST','OPTIONS'], allowedHeaders: ['Content-Type','bypass-tunnel-reminder'] }));
+app.options('*', cors());
+app.use((req, res, next) => { res.setHeader('bypass-tunnel-reminder', '1'); next(); });
+app.use(express.json());
+
+app.get("/health", (req, res) => {
+  res.json({
+    success: true,
+    service: "kiosk-server",
+    status: "ok",
+    port: PORT,
+    time: new Date().toISOString(),
+  });
+});
+
+app.get("/api/stt/health", (req, res) => {
+  res.json({
+    success: true,
+    service: "kiosk-stt",
+    status: "ok",
+    time: new Date().toISOString(),
+  });
+});
+
+const upload = multer({
+  dest: UPLOAD_DIR,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ok = /audio\/(webm|wav|mp3|ogg|mpeg|mp4)|video\/webm/.test(file.mimetype);
+    cb(ok ? null : new Error('오디오 파일만 허용'), ok);
+  },
+});
+
+// ═══════════════════════════════════════════════════════════════
+// POST /api/stt  — 음성 → STT → 방언교정 → NLP → DB → UI액션
+// ═══════════════════════════════════════════════════════════════
+app.post('/api/stt', upload.single('audio'), async (req, res) => {
+  const intentHint = req.body?.intentHint || null;
+
+  if (!req.file) {
+    return res.status(400).json({
+      success: false,
+      error: '오디오 파일 없음',
+    });
+  }
+
+  const audioPath = req.file.path;
+  console.log(
+    `[STT] 처리 시작: ${req.file.originalname} (${(req.file.size / 1024).toFixed(1)} KB) intentHint=${intentHint || '-'}`
+  );
+
+  try {
+    // ── Step 1: STT (faster-whisper 로컬 우선, 실패 시 OpenAI Whisper 폴백)
+    let rawText = '';
+    let sttConfidence = 0;
+    const modelsTried = [];
+
+    // 로컬 Whisper 서버 시도 (port 3003)
+    try {
+      modelsTried.push('whisper-server');
+
+      const whisperResult = await callWhisperServer(audioPath);
+
+      const conf = Number(
+        whisperResult?.confidence ??
+        whisperResult?.conf ??
+        0
+      );
+
+      const whisperText = String(whisperResult?.text || '').trim();
+
+      sttConfidence = conf;
+
+      if (conf >= 0.25 && whisperText) {
+        rawText = whisperText;
+        console.log(`[STT] Whisper conf=${conf.toFixed(3)} → "${rawText}"`);
+      } else {
+        console.log(
+          `[STT] Whisper conf=${conf.toFixed(3)} 낮음 또는 텍스트 없음 (text="${whisperText}") → 재시도 요청`
+        );
+
+        try {
+          fs.unlinkSync(audioPath);
+        } catch (_) {}
+
+        return res.status(200).json({
+          success: false,
+          error: '음성이 정확히 인식되지 않았습니다. 조금 더 크고 천천히 다시 말씀해 주세요.',
+          text: whisperText,
+          raw_text: whisperText,
+          corrected_text: whisperText,
+          confidence: conf,
+          conf,
+          intent: 'unknown',
+          intentHint,
+          action: {
+            type: 'retry',
+            url: null,
+          },
+          hint: 'retry',
+          retryRequired: true,
+          manualInputRequired: true,
+        });
+      }
+    } catch (e) {
+      console.log('[STT] 로컬 Whisper 불가, gsk/openai 폴백:', e.message);
+    }
+
+    // OpenAI Whisper 폴백
+    if (!rawText) {
+      modelsTried.push('openai-whisper');
+
+      rawText = await callGskSTT(audioPath);
+
+      // OpenAI Whisper API는 confidence를 직접 주지 않으므로 기본값 부여
+      if (!sttConfidence) {
+        sttConfidence = 0.6;
+      }
+    }
+
+    try {
+      fs.unlinkSync(audioPath);
+    } catch (_) {}
+
+    if (!rawText) {
+      throw new Error('STT 실패: 텍스트 추출 불가');
+    }
+
+    rawText = String(rawText).trim();
+
+    if (!rawText) {
+      throw new Error('STT 실패: 빈 텍스트');
+    }
+
+    console.log(`[STT] 인식: "${rawText}"`);
+
+    // ── Step 2~4: 방언교정 → NLP → DB → 액션 빌드
+    const result = await runTextPipeline(rawText, {
+      confidence: sttConfidence,
+      modelsTried,
+      intentHint,
+    });
+
+    console.log(
+      `[STT] 완료: intent=${result.nlp?.intent || 'unknown'} action=${result.action?.type || '-'} url=${result.action?.url || '-'}`
+    );
+
+    return res.json(result);
+
+  } catch (err) {
+    console.error('[STT] 오류:', err.message);
+
+    try {
+      fs.unlinkSync(audioPath);
+    } catch (_) {}
+
+    return res.status(500).json({
+      success: false,
+      error: err.message,
+      intentHint,
+    });
+  }
+});
+
+// ─── 로컬 Whisper 서버 호출 ───────────────────────────────────────────────────
+function callWhisperServer(audioPath) {
+  return new Promise((resolve, reject) => {
+    const fs2   = require('fs');
+    const http2 = require('http');
+    const boundary = `----FormBoundary${Date.now()}`;
+    const fileBuffer = fs2.readFileSync(audioPath);
+    const header = Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="audio"; filename="audio.webm"\r\nContent-Type: audio/webm\r\n\r\n`
+    );
+    const footer = Buffer.from(`\r\n--${boundary}--\r\n`);
+    const body   = Buffer.concat([header, fileBuffer, footer]);
+
+    const req = http2.request({
+      hostname: 'localhost', port: 3003, path: '/transcribe', method: 'POST',
+      headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}`, 'Content-Length': body.length },
+      timeout: 45000,
+    }, (r) => {
+      let data = '';
+      r.on('data', c => data += c);
+      r.on('end', () => {
+        try { resolve(JSON.parse(data)); }
+        catch { reject(new Error('Whisper 응답 파싱 실패')); }
+      });
+    });
+    req.on('error',   reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('Whisper timeout')); });
+    req.write(body);
+    req.end();
+  });
+}
+
+
+// -- OpenAI Whisper API 폴백 STT (gsk/dist/cli.js 의존 완전 제거) --
+function callGskSTT(audioPath) {
+  return new Promise((resolve, reject) => {
+    if (STT_FALLBACK_MODE !== 'openai') {
+      reject(new Error('[STT] Whisper 서버 응답 없음 — 잠시 후 다시 시도해 주세요.'));
+      return;
+    }
+    if (!OPENAI_API_KEY) {
+      reject(new Error('[STT] STT_FALLBACK_MODE=openai 인데 OPENAI_API_KEY 없음 — .env.kiosk에 키를 추가하세요.'));
+      return;
+    }
+    var https    = require('https');
+    var fs2      = require('fs');
+    var pathMod  = require('path');
+    var boundary = '----WB' + Date.now();
+    var PROMPT   = '봉안함 봉안당 위패 유골함 기일 참배 안치 추모관';
+    var fileBuffer = fs2.readFileSync(audioPath);
+    var ext  = pathMod.extname(audioPath).toLowerCase() || '.webm';
+    var mime = ext === '.mp3' ? 'audio/mpeg'
+             : ext === '.wav' ? 'audio/wav'
+             : ext === '.mp4' ? 'audio/mp4'
+             : 'audio/webm';
+    var part1 = Buffer.from(
+      '--' + boundary + '\r\n' +
+      'Content-Disposition: form-data; name="file"; filename="audio' + ext + '"\r\n' +
+      'Content-Type: ' + mime + '\r\n\r\n'
+    );
+    var part2 = Buffer.from(
+      '\r\n--' + boundary + '\r\n' +
+      'Content-Disposition: form-data; name="model"\r\n\r\nwhisper-1' +
+      '\r\n--' + boundary + '\r\n' +
+      'Content-Disposition: form-data; name="language"\r\n\r\nko' +
+      '\r\n--' + boundary + '\r\n' +
+      'Content-Disposition: form-data; name="prompt"\r\n\r\n' + PROMPT +
+      '\r\n--' + boundary + '--\r\n'
+    );
+    var body = Buffer.concat([part1, fileBuffer, part2]);
+    console.log('[STT] OpenAI Whisper API 폴백 시도...');
+    var req = https.request({
+      hostname: 'api.openai.com',
+      path:     '/v1/audio/transcriptions',
+      method:   'POST',
+      headers: {
+        'Authorization':  'Bearer ' + OPENAI_API_KEY,
+        'Content-Type':   'multipart/form-data; boundary=' + boundary,
+        'Content-Length': body.length,
+      },
+      timeout: 60000,
+    }, function(r) {
+      var data = '';
+      r.on('data', function(c) { data += c; });
+      r.on('end', function() {
+        try {
+          var parsed = JSON.parse(data);
+          if (parsed.text) {
+            console.log('[STT] OpenAI 폴백 성공: "' + parsed.text.slice(0,50) + '"');
+            resolve(parsed.text);
+          } else {
+            reject(new Error('OpenAI 응답 오류: ' + data.slice(0, 200)));
+          }
+        } catch (_) {
+          reject(new Error('OpenAI 응답 파싱 실패: ' + data.slice(0, 200)));
+        }
+      });
+    });
+    req.on('error',   function(e) { reject(new Error('OpenAI 요청 실패: ' + e.message)); });
+    req.on('timeout', function()  { req.destroy(); reject(new Error('OpenAI Whisper timeout')); });
+    req.write(body);
+    req.end();
+  });
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+
+// ─────────────────────────────────────────────────────────────────────────
+// POST /api/stt-only  → 음성 파일만 STT → 텍스트 반환 (파이프라인 없음)
+//   KioskLocationPage / KioskAnniversaryPage 전용: CORS 우회용 프록시
+// ─────────────────────────────────────────────────────────────────────────
+app.post('/api/stt-only', upload.single('audio'), async (req, res) => {
+  const intentHint = req.body?.intentHint || null;
+
+  if (!req.file) {
+    return res.status(400).json({
+      success: false,
+      error: '오디오 파일 없음',
+      hint: 'no_audio',
+      retryRequired: true,
+      manualInputRequired: true,
+    });
+  }
+
+  const audioPath = req.file.path;
+
+  console.log(
+    `[STT-ONLY] 처리 시작: ${req.file.originalname} (${(req.file.size / 1024).toFixed(1)} KB) intentHint=${intentHint || '-'}`
+  );
+
+  try {
+    const whisperResult = await callWhisperServer(audioPath);
+
+    const conf = Number(
+      whisperResult?.confidence ??
+      whisperResult?.conf ??
+      0
+    );
+
+    const rawText = String(whisperResult?.text || '').trim();
+
+    try {
+      fs.unlinkSync(audioPath);
+    } catch (_) {}
+
+    // 1) 텍스트 자체가 없으면 재시도
+    if (!rawText) {
+      console.log('[STT-ONLY] 인식 텍스트 없음 → 재시도 요청');
+
+      return res.json({
+        success: false,
+        text: '',
+        raw_text: '',
+        corrected_text: '',
+        conf,
+        confidence: conf,
+        intentHint,
+        error: '음성이 정확히 인식되지 않았습니다. 다시 말씀해 주세요.',
+        hint: 'retry',
+        retryRequired: true,
+        manualInputRequired: true,
+        needConfirm: false,
+      });
+    }
+
+    // 2) STT 오인식 보정 + 방언 교정
+    const normalizedText = normalizeSttMishearing(rawText);
+    const correctedText = applyDialectCorrection(normalizedText);
+
+    // 3) 너무 낮은 신뢰도는 재시도
+    if (conf < 0.25) {
+      console.log(
+        `[STT-ONLY] conf=${conf.toFixed(3)} 너무 낮음 raw="${rawText}" corrected="${correctedText}" → 재시도 요청`
+      );
+
+      return res.json({
+        success: false,
+        text: correctedText,
+        raw_text: rawText,
+        corrected_text: correctedText,
+        conf,
+        confidence: conf,
+        intentHint,
+        error: '음성이 정확히 인식되지 않았습니다. 조금 더 크고 천천히 다시 말씀해 주세요.',
+        hint: 'retry',
+        retryRequired: true,
+        manualInputRequired: true,
+        needConfirm: false,
+      });
+    }
+
+    // 4) 애매한 신뢰도는 확인 후 진행하도록 반환
+    if (conf < 0.35) {
+      console.log(
+        `[STT-ONLY] conf=${conf.toFixed(3)} 낮음 raw="${rawText}" corrected="${correctedText}" → 확인 필요`
+      );
+
+      return res.json({
+        success: true,
+        text: correctedText,
+        raw_text: rawText,
+        corrected_text: correctedText,
+        conf,
+        confidence: conf,
+        intentHint,
+        hint: 'confirm',
+        retryRequired: false,
+        manualInputRequired: false,
+        needConfirm: true,
+        message: `"${correctedText}"라고 들었습니다. 맞으면 확인을 눌러주세요.`,
+      });
+    }
+
+    // 5) 정상 인식
+    console.log(
+      `[STT-ONLY] 성공 raw="${rawText}" corrected="${correctedText}" conf=${conf.toFixed(3)} intentHint=${intentHint || '-'}`
+    );
+
+    return res.json({
+      success: true,
+      text: correctedText,
+      raw_text: rawText,
+      corrected_text: correctedText,
+      conf,
+      confidence: conf,
+      intentHint,
+      hint: 'ok',
+      retryRequired: false,
+      manualInputRequired: false,
+      needConfirm: false,
+    });
+
+  } catch (err) {
+    try {
+      fs.unlinkSync(audioPath);
+    } catch (_) {}
+
+    console.error('[STT-ONLY] 오류:', err.message);
+
+    return res.json({
+      success: false,
+      text: '',
+      raw_text: '',
+      corrected_text: '',
+      conf: 0,
+      confidence: 0,
+      intentHint,
+      error: err.message,
+      hint: 'stt_error',
+      retryRequired: true,
+      manualInputRequired: true,
+      needConfirm: false,
+    });
+  }
+});
+
+// POST /api/text-pipeline  — 텍스트 직접 입력 (STT 우회, 테스트용)
+// ═══════════════════════════════════════════════════════════════
+app.post('/api/text-pipeline', async (req, res) => {
+  const { text, intentHint } = req.body;
+  if (!text) return res.status(400).json({ success: false, error: '텍스트 없음' });
+  console.log(`[TEXT] 파이프라인: "${text}"`);
+  try {
+    const result = await runTextPipeline(text, {
+      confidence: 1,
+      modelsTried: ['text-input'],
+      intentHint,
+    });
+    console.log(`[TEXT] 완료: intent=${result.nlp.intent} action=${result.action.type}`);
+    res.json(result);
+  } catch (err) {
+    console.error('[TEXT] 오류:', err.message);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// POST /api/staff-call
+// ═══════════════════════════════════════════════════════════════
+app.post('/api/staff-call', (req, res) => {
+  const ts = new Date().toLocaleString('ko-KR');
+  console.log(`\n🔔 [${ts}] ===== 직원 호출 =====\n`);
+  res.json({ success: true, message: '직원 호출 완료', timestamp: ts });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// DB 조회 API
+// ═══════════════════════════════════════════════════════════════
+app.get('/api/location', (req, res) => {
+  const name = (req.query.name || '').trim();
+  if (!name) return res.status(400).json({ found: false, message: '이름을 입력하세요' });
+  try { res.json(searchByName(name)); }
+  catch (e) { res.status(500).json({ found: false, message: e.message }); }
+});
+
+app.get('/api/anniversary', (req, res) => {
+  const name = (req.query.name || '').trim();
+  if (!name) return res.status(400).json({ found: false, message: '이름을 입력하세요' });
+  try { res.json(getAnniversary(name)); }
+  catch (e) { res.status(500).json({ found: false, message: e.message }); }
+});
+
+app.get('/api/facility', (req, res) => {
+  const type = (req.query.type || '').trim();
+  try { res.json(getFacilityInfo(type || null)); }
+  catch (e) { res.status(500).json({ message: e.message }); }
+});
+
+app.get('/api/reservations', (req, res) => {
+  const name = (req.query.name || '').trim();
+  const date = (req.query.date || '').trim();
+  if (!name) return res.status(400).json({ found: false, message: '이름을 입력하세요' });
+  try {
+    const result = getReservations(name);
+    if (date && result.reservations) {
+      result.reservations = result.reservations.filter(r => r.date === date);
+      result.count = result.reservations.length;
+      result.found = result.count > 0;
+    }
+    res.json(result);
+  } catch (e) { res.status(500).json({ found: false, message: e.message }); }
+});
+
+app.get('/api/memorial-rooms/kiosk', async (req, res) => {
+  const q = (req.query.q || '').trim();
+  try {
+    const http2 = require('http');
+    const url   = `https://api.erum2026.co.kr/api/memorial-rooms/public${q ? '?q=' + encodeURIComponent(q) : ''}`;
+    http2.get(url, (r2) => {
+      let data = '';
+      r2.on('data', c => data += c);
+      r2.on('end', () => { try { res.json(JSON.parse(data)); } catch { res.json([]); } });
+    }).on('error', () => res.json([]));
+  } catch { res.json([]); }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// 헬스체크 + 정적 파일
+// ═══════════════════════════════════════════════════════════════
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', port: PORT, time: new Date().toISOString() });
+});
+
+const PUBLIC_DIR = path.resolve(__dirname, '../../../frontend/public');
+const BUILD_DIR  = path.resolve(__dirname, '../../../frontend/build');
+
+app.get('/mic-test', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'mic-test.html')));
+
+if (fs.existsSync(BUILD_DIR)) {
+  app.use(express.static(BUILD_DIR));
+  app.get('/', (req, res) => res.sendFile(path.join(BUILD_DIR, 'index.html')));
+  console.log('📦 빌드 파일 서빙: ' + BUILD_DIR);
+} else {
+  app.get('/', (req, res) => res.redirect('/mic-test'));
+}
+
+// ─── 서버 시작 ────────────────────────────────────────────────────────────────
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`\n🎙️  키오스크 API 서버 시작`);
+  console.log(`   포트:     ${PORT}`);
+  console.log(`   헬스:     http://localhost:${PORT}/api/health`);
+  console.log(`   마이크테스트: http://localhost:${PORT}/mic-test\n`);
+});

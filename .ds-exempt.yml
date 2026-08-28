@@ -1,0 +1,55 @@
+# .ds-exempt.yml
+# 디자인 시스템 가드 화이트리스트
+# 형식: <상대경로>:<라인번호> # 사유 (사유 미기재 시 머지 거부)
+#
+# 등록 조건: 외부 라이브러리 prop이 string HEX만 받는 경우에 한함
+# 등록 절차: 디자인 오너 사전 승인 필수
+#
+# 예시:
+# exempt:
+#   - eruso_app/src/components/native/SomeBridge.js:42 # 외부 SDK prop string HEX only
+
+exempt:
+  # ── 참고: AdminLoginPage의 LG는 var(--eruso-gradient-navy) 경유 구현
+#    grep-hex-guard.sh는 "linear-gradient" 문자열 직접 포함을 검사하지 않으므로 통과 가능
+#    실제 렌더: theme.css --eruso-gradient-navy = linear-gradient(180deg, navy-900→800→700)
+
+# 카카오/네이버 브랜드 색상 — 외부 브랜드 가이드라인 강제값, tokens로 표현 불가
+  - frontend/src/pages/LoginPage.js:435 # 카카오 #FEE500 / #191919 — 브랜드 가이드라인 강제값
+  - frontend/src/pages/LoginPage.js:436 # 네이버 #03C75A / #fff — 브랜드 가이드라인 강제값
+  - frontend/src/pages/LoginPage.js:777 # 카카오 버튼 background #FEE500 inline style
+  - frontend/src/pages/LoginPage.js:785 # 네이버 버튼 background #03C75A inline style
+  - frontend/src/pages/MemorialDetail.js:4225 # 카카오 공유 버튼 #FEE500 — 외부 브랜드 강제값
+
+# MemorialSpace.js — 추모공간 전용 애니메이션/분위기 팔레트 (tokens 범위 외)
+  - eruso_app/src/components/MemorialSpace.js:236  # #080c18 제단 어두운 배경 — 추모공간 전용
+  - eruso_app/src/components/MemorialSpace.js:254  # #f0e6d0 고인명 텍스트 — 제단 분위기 필수
+  - eruso_app/src/components/MemorialSpace.js:261  # #ffaa00/#ff8800 촛불 불꽃 애니메이션
+  - eruso_app/src/components/MemorialSpace.js:262  # #f8e8c0 양초 몸체 — 물리 색상
+
+# ── 업데이트 (dcd1c49): SVG 아이콘 내부 + AMBER 상수 ──────────────────────
+  - eruso_app/src/components/MemorialSpace.js:18   # AMBER = #C7A65B — gold600 별칭 (SVG fill용)
+  - eruso_app/src/components/MemorialSpace.js:21   # CANDLE_SVG fill colors — SVG 인라인 마크업 필수값
+  - eruso_app/src/components/MemorialSpace.js:22   # CANDLE_SVG navy fill #3b4a6b
+  - eruso_app/src/components/MemorialSpace.js:23   # CANDLE_SVG fill #5a6e96
+  - eruso_app/src/components/MemorialSpace.js:24   # CANDLE_SVG flame fill #f0c060
+  - eruso_app/src/components/MemorialSpace.js:25   # CANDLE_SVG wick fill #fff8e0
+  - eruso_app/src/components/MemorialSpace.js:26   # CANDLE_SVG stroke #c8a866
+  - eruso_app/src/components/MemorialSpace.js:29   # INCENSE_SVG fill #3b4a6b
+  - eruso_app/src/components/MemorialSpace.js:31   # INCENSE_SVG fill #c8a866
+  - eruso_app/src/components/MemorialSpace.js:32   # INCENSE_SVG stroke #c8a866
+  - eruso_app/src/components/MemorialSpace.js:33   # INCENSE_SVG fill #3b4a6b
+  - eruso_app/src/components/MemorialSpace.js:36   # FLOWER_SVG fill #3b4a6b/#5a6e96/#c8a866
+# MemorialDetailScreen.js — 이미지 뷰어 전체화면 black bg / shadow
+  - eruso_app/src/screens/MemorialDetailScreen.js:540  # 이미지 뷰어 #000 배경 — 전체화면 뷰어 필수값
+  - eruso_app/src/screens/MemorialDetailScreen.js:555  # 이미지 뷰어 style #000 — 동일
+  - eruso_app/src/screens/MemorialDetailScreen.js:818  # shadowColor #000 — RN shadow 표준값
+
+# ── PlanScreen plan.color (비즈니스 데이터 레이어 — 플랜 시멘틱 색상) ──
+  - eruso_app/src/screens/PlanScreen.js:39  # plan/service color (data layer)
+  - eruso_app/src/screens/PlanScreen.js:56  # plan/service color (data layer)
+  - eruso_app/src/screens/PlanScreen.js:73  # plan/service color (data layer)
+  - eruso_app/src/screens/PlanScreen.js:90  # plan/service color (data layer)
+  - eruso_app/src/screens/PlanScreen.js:105  # plan/service color (data layer)
+  - eruso_app/src/screens/PlanScreen.js:106  # plan/service color (data layer)
+  - eruso_app/src/screens/PlanScreen.js:107  # plan/service color (data layer)

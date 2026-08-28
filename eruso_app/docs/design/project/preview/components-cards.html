@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+<style>
+  body { margin: 0; padding: 24px; background: linear-gradient(135deg,#1F3556 0%, #2C4A6B 60%, #4A6B96 100%); min-height: 200px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .card { padding: 20px; border-radius: 16px; }
+  .solid { background: #fff; box-shadow: 0 12px 32px rgba(31,53,86,.18); }
+  .glass { background: rgba(255,255,255,0.82); backdrop-filter: blur(20px) saturate(140%); border: 1px solid rgba(255,255,255,0.55); box-shadow: 0 8px 24px rgba(31,53,86,.18), inset 0 1px 0 rgba(255,255,255,0.6); }
+  .dark { background: rgba(31,53,86,.55); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.12); color: #F5F1E8; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  h4 { font: 600 16px/1.3 var(--eruso-font-sans); margin: 8px 0 6px; }
+  p { font: 400 13px/1.55 var(--eruso-font-sans); color: #6B7280; margin: 0; }
+  .dark p { color: rgba(245,241,232,.75); }
+  .ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(199,166,91,.18); color:#C7A65B; display:flex;align-items:center;justify-content:center; font-size: 18px; }
+  .glass .ico { background: rgba(166,142,199,.2); color:#A68EC7; }
+  .dark .ico { background: rgba(199,166,91,.22); color:#D4B97A; }
+</style></head>
+<body>
+  <div class="grid">
+    <div class="card solid">
+      <div class="ico"><i class="ph-light ph-flower"></i></div>
+      <h4 style="color:#1F2937">추모 메시지</h4>
+      <p>248개의 마음이 모였습니다</p>
+    </div>
+    <div class="card glass">
+      <div class="ico"><i class="ph-light ph-candle"></i></div>
+      <h4 style="color:#1F2937">기억의 공간</h4>
+      <p>가족이 함께 만드는 추모관</p>
+    </div>
+    <div class="card dark">
+      <div class="ico"><i class="ph-light ph-sparkle"></i></div>
+      <h4>AI 추모 콘텐츠</h4>
+      <p>사진과 글을 감성적인 영상으로</p>
+    </div>
+  </div>
+</body></html>

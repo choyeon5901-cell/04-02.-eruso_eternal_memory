@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>추모 아이콘 리디자인 — 3가지 톤 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0e1118;
+    --ink-1: #f5f1ea;
+    --ink-2: #b8b0a3;
+    --ink-3: #6e6a63;
+    --navy: #1f2c47;
+    --navy-2: #2b3a5a;
+    --gold: #c8a866;
+    --gold-soft: #d9c08a;
+    --paper: #f3ede2;
+    --hairline: rgba(255,255,255,0.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink-1);font-family:"Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;padding:48px 32px 80px;}
+
+  .page-header{max-width:1200px;margin:0 auto 40px;text-align:center}
+  .eyebrow{font-family:"Noto Serif KR",serif;letter-spacing:.28em;font-size:11px;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+  .page-title{font-family:"Noto Serif KR",serif;font-weight:600;font-size:34px;letter-spacing:-0.01em;margin:0 0 10px}
+  .page-sub{color:var(--ink-2);font-size:14px;line-height:1.7;max-width:640px;margin:0 auto}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;max-width:1280px;margin:0 auto;align-items:start}
+
+  /* ===== Phone frame ===== */
+  .phone{
+    position:relative;
+    width:100%;
+    max-width:380px;
+    margin:0 auto;
+    aspect-ratio: 380 / 760;
+    border-radius:42px;
+    background:#000;
+    padding:10px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.06) inset,
+      0 30px 60px -20px rgba(0,0,0,0.7),
+      0 10px 20px -10px rgba(0,0,0,0.5);
+  }
+  .screen{
+    position:relative;
+    width:100%;min-height: 800px;
+    border-radius:34px;position: relative; /* sticky 기준 */
+  overflow: hidden;
+    background:#0a0d14;
+    display:flex;flex-direction:column;
+  }
+
+  /* status bar */
+  .status{
+    height:28px;background:var(--navy);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;color:#fff;font-size:11px;font-weight:500;letter-spacing:.02em;
+    flex-shrink:0;
+  }
+  .status .right{display:flex;gap:6px;align-items:center;opacity:.95}
+
+  /* app header */
+  .appbar{
+    height:48px;background:var(--navy);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;color:#fff;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    flex-shrink:0;
+  }
+  .appbar .title{font-family:"Noto Serif KR",serif;font-weight:500;font-size:16px;letter-spacing:.05em}
+  .ic{width:22px;height:22px;stroke:#fff;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* hero frame */
+  .hero{
+    height:180px;flex-shrink:0;
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(200,168,102,0.18), transparent 60%),
+      linear-gradient(180deg,#1a1612 0%, #0d0a08 100%);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .hero .ornate{
+    width:62%;aspect-ratio:3/4;
+    border:2px solid rgba(200,168,102,0.35);
+    border-radius:6px;
+    position:relative;
+    box-shadow:
+      0 0 0 8px rgba(200,168,102,0.05),
+      0 0 0 9px rgba(200,168,102,0.12),
+      inset 0 0 30px rgba(0,0,0,0.6);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.4));
+  }
+  .hero .ornate::before,
+  .hero .ornate::after{
+    content:"";position:absolute;
+    left:-14px;right:-14px;height:18px;
+    background:
+      radial-gradient(circle at 10% 50%, rgba(200,168,102,0.5), transparent 60%),
+      radial-gradient(circle at 30% 50%, rgba(200,168,102,0.4), transparent 60%),
+      radial-gradient(circle at 50% 50%, rgba(200,168,102,0.5), transparent 60%),
+      radial-gradient(circle at 70% 50%, rgba(200,168,102,0.4), transparent 60%),
+      radial-gradient(circle at 90% 50%, rgba(200,168,102,0.5), transparent 60%);
+    opacity:.6;
+  }
+  .hero .ornate::before{top:-22px}
+  .hero .ornate::after{bottom:-22px}
+
+  /* memorial card */
+  .body{flex:1;background:linear-gradient(180deg,#f5f1ea 0%, #ebe5d8 100%);padding:18px 16px;display:flex;flex-direction:column;gap:14px;/* overflow removed */}
+  .card{
+    background:rgba(255,255,255,0.7);
+    border:1px solid rgba(255,255,255,0.9);
+    border-radius:16px;padding:16px;
+    box-shadow:0 1px 2px rgba(31,44,71,0.04), 0 8px 20px -10px rgba(31,44,71,0.12);
+    backdrop-filter: blur(6px);
+  }
+  .profile{display:flex;align-items:center;gap:14px}
+  .avatar{
+    width:60px;height:60px;border-radius:14px;flex-shrink:0;
+    background:linear-gradient(135deg,#c4a87d,#8b6f4a);
+    position:relative;overflow:hidden;
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,0.2);
+  }
+  .avatar::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 50% 35%, rgba(255,220,180,0.6) 0 22%, transparent 26%),
+               radial-gradient(ellipse at 50% 80%, rgba(80,40,20,0.8) 0 38%, transparent 42%);
+  }
+  .profile .meta{display:flex;flex-direction:column;gap:2px}
+  .profile .label{font-family:"Noto Serif KR",serif;font-size:10px;letter-spacing:.32em;color:var(--gold);font-weight:600}
+  .profile .name{font-family:"Noto Serif KR",serif;font-size:22px;font-weight:600;color:var(--navy);letter-spacing:-0.01em}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+  .stat{padding:10px 0;text-align:center;position:relative}
+  .stat + .stat::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:1px;background:rgba(31,44,71,0.1)}
+  .stat .k{font-size:10px;color:var(--ink-3);margin-bottom:6px;letter-spacing:.05em}
+  .stat .v{font-family:"Noto Serif KR",serif;font-size:18px;color:var(--navy);font-weight:500}
+  .stat .u{font-size:10px;color:var(--ink-3);margin-top:2px}
+
+  /* action row */
+  .actions-wrap{
+    margin-top:auto;
+    padding-top:14px;
+  }
+  .actions-title{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:10px;padding:0 2px;
+  }
+  .actions-title .lbl{font-family:"Noto Serif KR",serif;font-size:12px;color:var(--navy);letter-spacing:.12em;font-weight:500}
+  .actions-title .more{font-size:11px;color:var(--ink-3)}
+
+  .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+  /* bottom nav */
+  .tabbar{
+    height:56px;background:#fff;border-top:1px solid rgba(31,44,71,0.08);
+    display:grid;grid-template-columns:repeat(6,1fr);
+    position: sticky;
+  bottom: 0;
+  z-index: 20;
+  flex-shrink:0;
+  }
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;color:var(--ink-3)}
+  .tab.active{color:var(--navy)}
+  .tab svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ====== caption under each phone ====== */
+  .caption{margin-top:22px;text-align:center}
+  .caption .tag{
+    display:inline-block;font-family:"Noto Serif KR",serif;font-size:10px;letter-spacing:.32em;color:var(--gold);padding:4px 10px;border:1px solid rgba(200,168,102,0.4);border-radius:999px;
+  }
+  .caption h3{font-family:"Noto Serif KR",serif;font-weight:600;font-size:18px;margin:12px 0 6px;color:var(--ink-1)}
+  .caption p{font-size:12px;color:var(--ink-2);line-height:1.7;margin:0 auto;max-width:300px}
+
+  /* ============================================== */
+  /* OPTION A — Gold line icons (얇은 라인 + 골드)    */
+  /* ============================================== */
+  .opt-a .action-tile{
+    background:rgba(255,255,255,0.55);
+    border:1px solid rgba(200,168,102,0.35);
+    border-radius:14px;
+    padding:14px 8px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    transition:all .2s ease;
+  }
+  .opt-a .action-tile .iwrap{
+    width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  }
+  .opt-a .action-tile .lbl{font-size:11px;color:var(--navy);font-weight:500;letter-spacing:.04em}
+  .opt-a .action-tile .ct{font-family:"Noto Serif KR",serif;font-size:10px;color:var(--gold);font-weight:600}
+  .opt-a svg.icon-a{width:30px;height:30px;stroke:#b5904a;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ============================================== */
+  /* OPTION B — Minimal monochrome illustrations    */
+  /* ============================================== */
+  .opt-b .action-tile{
+    background:#fff;
+    border:1px solid rgba(31,44,71,0.08);
+    border-radius:18px;
+    padding:14px 8px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+    box-shadow:0 6px 16px -10px rgba(31,44,71,0.18);
+  }
+  .opt-b .action-tile .iwrap{
+    width:46px;height:46px;border-radius:50%;
+    background:linear-gradient(180deg,#f7f3ec,#ebe2cf);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), inset 0 -2px 4px rgba(31,44,71,0.05);
+  }
+  .opt-b .action-tile .lbl{font-size:11px;color:var(--navy);font-weight:500;margin-top:2px}
+  .opt-b .action-tile .ct{font-family:"Noto Serif KR",serif;font-size:9px;color:var(--ink-3)}
+  .opt-b svg.icon-b{width:26px;height:26px;fill:#3b4a6b;stroke:none}
+
+  /* ============================================== */
+  /* OPTION C — Korean traditional, modernized       */
+  /* ============================================== */
+  .opt-c{background: #0a0d14}
+  .opt-c .body{
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(200,168,102,0.08), transparent 60%),
+      linear-gradient(180deg,#15171f 0%, #0f1118 100%);
+    color:#eee5d4;
+  }
+  .opt-c .card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(200,168,102,0.18);
+    backdrop-filter: blur(8px);
+    box-shadow:none;
+  }
+  .opt-c .profile .name{color:#f3ead7}
+  .opt-c .stat .v{color:#f3ead7}
+  .opt-c .stat .k,
+  .opt-c .stat .u{color:rgba(243,234,215,0.55)}
+  .opt-c .stat + .stat::before{background:rgba(200,168,102,0.18)}
+  .opt-c .actions-title .lbl{color:#f3ead7}
+  .opt-c .actions-title .more{color:rgba(243,234,215,0.5)}
+  .opt-c .tabbar{background:#0a0d14;border-top:1px solid rgba(200,168,102,0.15)}
+  .opt-c .tab{color:rgba(243,234,215,0.45)}
+  .opt-c .tab.active{color:var(--gold-soft)}
+
+  .opt-c .action-tile{
+    background:linear-gradient(180deg, rgba(200,168,102,0.10), rgba(200,168,102,0.02));
+    border:1px solid rgba(200,168,102,0.25);
+    border-radius:4px; /* 한지 종이/족자 느낌의 거의 직각 */
+    padding:14px 8px 10px;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    position:relative;
+  }
+  .opt-c .action-tile::before,
+  .opt-c .action-tile::after{
+    content:"";position:absolute;left:8px;right:8px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(200,168,102,0.5),transparent);
+  }
+  .opt-c .action-tile::before{top:4px}
+  .opt-c .action-tile::after{bottom:4px}
+  .opt-c .action-tile .iwrap{
+    width:38px;height:38px;display:flex;align-items:center;justify-content:center;
+  }
+  .opt-c .action-tile .lbl{font-family:"Noto Serif KR",serif;font-size:11px;color:#f3ead7;letter-spacing:.06em}
+  .opt-c .action-tile .ct{font-family:"Noto Serif KR",serif;font-size:10px;color:var(--gold-soft)}
+  .opt-c svg.icon-c{width:30px;height:30px;stroke:#d9c08a;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+
+
+  /* ── sticky 헤더 래퍼 (v0.2 스크롤 구조) ── */
+  .top-fixed {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header" data-screen-label="00 Header">
+  <div class="eyebrow">MEMORIAL · ICON STUDY</div>
+  <h1 class="page-title">촛불 · 향 · 꽃 — 3가지 톤 비교</h1>
+  <p class="page-sub">기존 3D 렌더링 아이콘을 메모리얼 화면 톤에 맞춰 재해석한 시안입니다. 같은 레이아웃·같은 기능, 시각 언어만 다르게 적용했습니다.</p>
+</div>
+
+<div class="grid">
+
+  <!-- =============================================== -->
+  <!-- OPTION A — GOLD LINE                            -->
+  <!-- =============================================== -->
+  <div data-screen-label="01 Option A — Gold Line">
+    <div class="phone opt-a">
+      <div class="screen">
+        <div class="status">
+          <span>U+ 12:04</span>
+          <span class="right">●●● ▮73</span>
+        </div>
+        <div class="appbar">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          <div class="title">단어</div>
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg>
+        </div>
+        <div class="hero"><div class="ornate"></div></div>
+
+        <div class="body">
+          <div class="card">
+            <div class="profile">
+              <div class="avatar"></div>
+              <div class="meta">
+                <div class="label">MEMORIAL</div>
+                <div class="name">단어</div>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="stat"><div class="k">추모관</div><div class="v">128</div><div class="u">방문</div></div>
+              <div class="stat"><div class="k">누적</div><div class="v">1,204</div><div class="u">방문</div></div>
+              <div class="stat"><div class="k">추모록</div><div class="v">42</div><div class="u">메시지</div></div>
+            </div>
+          </div>
+
+          <div class="actions-wrap">
+            <div class="actions-title">
+              <div class="lbl">追慕 · 마음 전하기</div>
+              <div class="more">더보기</div>
+            </div>
+            <div class="actions">
+              <div class="action-tile">
+                <div class="iwrap">
+                  <!-- candle line -->
+                  <svg class="icon-a" viewBox="0 0 32 32">
+                    <path d="M16 4c-1.6 2 -1.6 4 0 5.5c1.6 1.5 1.6 3.5 0 5"/>
+                    <rect x="10.5" y="14" width="11" height="13" rx="1.5"/>
+                    <path d="M10.5 18h11"/>
+                  </svg>
+                </div>
+                <div class="lbl">촛불</div>
+                <div class="ct">128</div>
+              </div>
+              <div class="action-tile">
+                <div class="iwrap">
+                  <!-- incense -->
+                  <svg class="icon-a" viewBox="0 0 32 32">
+                    <path d="M12 6c1.5 1.2 1.5 2.5 0 3.7M16 4c1.5 1.6 1.5 3.2 0 4.8M20 6c1.5 1.2 1.5 2.5 0 3.7"/>
+                    <path d="M8 13h16l-1.5 3H9.5z"/>
+                    <path d="M10 16l2 11h8l2-11"/>
+                    <path d="M13 19v6M19 19v6M16 18v8"/>
+                  </svg>
+                </div>
+                <div class="lbl">향</div>
+                <div class="ct">86</div>
+              </div>
+              <div class="action-tile">
+                <div class="iwrap">
+                  <!-- flower -->
+                  <svg class="icon-a" viewBox="0 0 32 32">
+                    <circle cx="16" cy="13" r="3"/>
+                    <path d="M16 10c0-3 -2-5 -2-5M16 10c0-3 2-5 2-5"/>
+                    <path d="M13 13c-3 0 -5-2 -5-2M19 13c3 0 5-2 5-2"/>
+                    <path d="M14.5 15.5c-2 2 -4 2.5 -4 2.5M17.5 15.5c2 2 4 2.5 4 2.5"/>
+                    <path d="M16 16v12M14 24l2-2 2 2"/>
+                  </svg>
+                </div>
+                <div class="lbl">꽃</div>
+                <div class="ct">54</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab active"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>홈</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>추모일정</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>고인정보</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17h14"/></svg>추모록</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 4"/></svg>사진첩</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12c0-.6 0-1.2-.1-1.7l1.7-1.3-1.5-2.6-2 .7c-.8-.7-1.7-1.2-2.7-1.5L14 4h-4l-.4 1.6c-1 .3-1.9.8-2.7 1.5l-2-.7-1.5 2.6 1.7 1.3c-.1.5-.1 1.1-.1 1.7s0 1.2.1 1.7l-1.7 1.3 1.5 2.6 2-.7c.8.7 1.7 1.2 2.7 1.5L10 20h4l.4-1.6c1-.3 1.9-.8 2.7-1.5l2 .7 1.5-2.6-1.7-1.3c.1-.5.1-1.1.1-1.7z"/></svg>설정</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <span class="tag">OPTION A</span>
+      <h3>골드 라인 아이콘</h3>
+      <p>상단 액자 프레임의 골드 톤과 통일. 가장 가볍고 조용한 인상. 신앙·종교색을 최소화한 모던 미니멀.</p>
+    </div>
+  </div>
+
+  <!-- =============================================== -->
+  <!-- OPTION B — MINIMAL MONO ILLUSTRATIONS           -->
+  <!-- =============================================== -->
+  <div data-screen-label="02 Option B — Monochrome Illustration">
+    <div class="phone opt-b">
+      <div class="screen">
+        <div class="status">
+          <span>U+ 12:04</span>
+          <span class="right">●●● ▮73</span>
+        </div>
+        <div class="appbar">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          <div class="title">단어</div>
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg>
+        </div>
+        <div class="hero"><div class="ornate"></div></div>
+
+        <div class="body">
+          <div class="card">
+            <div class="profile">
+              <div class="avatar"></div>
+              <div class="meta">
+                <div class="label">MEMORIAL</div>
+                <div class="name">단어</div>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="stat"><div class="k">추모관</div><div class="v">128</div><div class="u">방문</div></div>
+              <div class="stat"><div class="k">누적</div><div class="v">1,204</div><div class="u">방문</div></div>
+              <div class="stat"><div class="k">추모록</div><div class="v">42</div><div class="u">메시지</div></div>
+            </div>
+          </div>
+
+          <div class="actions-wrap">
+            <div class="actions-title">
+              <div class="lbl">마음 전하기</div>
+              <div class="more">더보기</div>
+            </div>
+            <div class="actions">
+              <div class="action-tile">
+                <div class="iwrap">
+                  <!-- candle solid -->
+                  <svg class="icon-b" viewBox="0 0 32 32">
+                    <path d="M16 3c-2 2.5 -2 4.5 0 6.5c2 -2 2 -4 0 -6.5z" fill="#c8a866"/>
+                    <rect x="11" y="11" width="10" height="14" rx="1.5"/>
+                    <rect x="11" y="13.5" width="10" height="1.4" fill="#fff" opacity=".25"/>
+                  </svg>
+                </div>
+                <div class="lbl">촛불</div>
+                <div class="ct">128</div>
+              </div>
+              <div class="action-tile">
+                <div class="iwrap">
+                  <!-- incense solid bowl -->
+                  <svg class="icon-b" viewBox="0 0 32 32">
+                    <path d="M11 9c1 1 1 2 0 3M16 7c1 1.3 1 2.7 0 4M21 9c1 1 1 2 0 3" stroke="#c8a866" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+                    <path d="M7 16h18l-2 3H9z"/>
+                    <path d="M9 19h14l-2 8H11z"/>
+                  </svg>
+                </div>
+                <div class="lbl">향</div>
+                <div class="ct">86</div>
+              </div>
+              <div class="action-tile">
+                <div class="iwrap">
+                  <!-- chrysanthemum solid -->
+                  <svg class="icon-b" viewBox="0 0 32 32">
+                    <g transform="translate(16 14)">
+                      <g>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(45)"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(90)"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(135)"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(180)"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(225)"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(270)"/>
+                        <ellipse cx="0" cy="-7" rx="2.2" ry="4" transform="rotate(315)"/>
+                      </g>
+                      <circle r="2.4" fill="#c8a866"/>
+                    </g>
+                    <path d="M16 18v8" stroke="#3b4a6b" stroke-width="1.4" fill="none"/>
+                  </svg>
+                </div>
+                <div class="lbl">꽃</div>
+                <div class="ct">54</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab active"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>홈</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>추모일정</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>고인정보</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17h14"/></svg>추모록</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 4"/></svg>사진첩</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12c0-.6 0-1.2-.1-1.7l1.7-1.3-1.5-2.6-2 .7c-.8-.7-1.7-1.2-2.7-1.5L14 4h-4l-.4 1.6c-1 .3-1.9.8-2.7 1.5l-2-.7-1.5 2.6 1.7 1.3c-.1.5-.1 1.1-.1 1.7s0 1.2.1 1.7l-1.7 1.3 1.5 2.6 2-.7c.8.7 1.7 1.2 2.7 1.5L10 20h4l.4-1.6c1-.3 1.9-.8 2.7-1.5l2 .7 1.5-2.6-1.7-1.3c.1-.5.1-1.1.1-1.7z"/></svg>설정</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <span class="tag">OPTION B</span>
+      <h3>모노크롬 일러스트</h3>
+      <p>네이비 본체 + 골드 포인트의 솔리드 아이콘. 카드 위에 살짝 떠 보이는 입체감. 가장 안정적이고 무난한 선택.</p>
+    </div>
+  </div>
+
+  <!-- =============================================== -->
+  <!-- OPTION C — KOREAN TRADITIONAL, MODERNIZED       -->
+  <!-- =============================================== -->
+  <div data-screen-label="03 Option C — Korean Traditional">
+    <div class="phone opt-c">
+      <div class="screen">
+        <div class="status">
+          <span>U+ 12:04</span>
+          <span class="right">●●● ▮73</span>
+        </div>
+        <div class="appbar">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          <div class="title">단어</div>
+          <svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/></svg>
+        </div>
+        <div class="hero"><div class="ornate"></div></div>
+
+        <div class="body">
+          <div class="card">
+            <div class="profile">
+              <div class="avatar"></div>
+              <div class="meta">
+                <div class="label">追慕 · MEMORIAL</div>
+                <div class="name">단어</div>
+              </div>
+            </div>
+            <div class="stats">
+              <div class="stat"><div class="k">추모관</div><div class="v">128</div><div class="u">방문</div></div>
+              <div class="stat"><div class="k">누적</div><div class="v">1,204</div><div class="u">방문</div></div>
+              <div class="stat"><div class="k">추모록</div><div class="v">42</div><div class="u">메시지</div></div>
+            </div>
+          </div>
+
+          <div class="actions-wrap">
+            <div class="actions-title">
+              <div class="lbl">三禮 · 삼가 올리다</div>
+              <div class="more">더보기</div>
+            </div>
+            <div class="actions">
+              <!-- 촛불: 등잔 -->
+              <div class="action-tile">
+                <div class="iwrap">
+                  <svg class="icon-c" viewBox="0 0 32 32">
+                    <path d="M16 4c-1.8 2 -1.8 4 0 6c1.8 -2 1.8 -4 0 -6z" fill="#d9c08a" stroke="none"/>
+                    <path d="M14 11h4l-1 3h-2z"/>
+                    <path d="M8 17c0 -1.5 3.5 -2.5 8 -2.5s8 1 8 2.5"/>
+                    <path d="M8 17c0 4 3.5 7 8 7s8 -3 8 -7"/>
+                    <path d="M11 24l-1 4h12l-1 -4"/>
+                  </svg>
+                </div>
+                <div class="lbl">燈 · 등불</div>
+                <div class="ct">128</div>
+              </div>
+              <!-- 향: 향로 -->
+              <div class="action-tile">
+                <div class="iwrap">
+                  <svg class="icon-c" viewBox="0 0 32 32">
+                    <path d="M12 6c1 1.2 1 2.3 0 3.5M16 4c1 1.5 1 3 0 4.5M20 6c1 1.2 1 2.3 0 3.5"/>
+                    <path d="M7 14h18"/>
+                    <path d="M9 14l1 4h12l1 -4"/>
+                    <path d="M8 18c0 4 3 7 8 7s8 -3 8 -7"/>
+                    <path d="M11 25h10l-1 3h-8z"/>
+                    <path d="M13 18v3M16 18v3M19 18v3"/>
+                  </svg>
+                </div>
+                <div class="lbl">香 · 향</div>
+                <div class="ct">86</div>
+              </div>
+              <!-- 꽃: 국화 -->
+              <div class="action-tile">
+                <div class="iwrap">
+                  <svg class="icon-c" viewBox="0 0 32 32">
+                    <g transform="translate(16 13)">
+                      <ellipse cx="0" cy="-5" rx="1.8" ry="3.5"/>
+                      <ellipse cx="0" cy="-5" rx="1.8" ry="3.5" transform="rotate(60)"/>
+                      <ellipse cx="0" cy="-5" rx="1.8" ry="3.5" transform="rotate(120)"/>
+                      <ellipse cx="0" cy="-5" rx="1.8" ry="3.5" transform="rotate(180)"/>
+                      <ellipse cx="0" cy="-5" rx="1.8" ry="3.5" transform="rotate(240)"/>
+                      <ellipse cx="0" cy="-5" rx="1.8" ry="3.5" transform="rotate(300)"/>
+                      <circle r="1.8" fill="#d9c08a" stroke="none"/>
+                    </g>
+                    <path d="M16 19v8"/>
+                    <path d="M13 23c1 -1 2 -1 3 0M16 25c1 -1 2 -1 3 0"/>
+                  </svg>
+                </div>
+                <div class="lbl">菊 · 국화</div>
+                <div class="ct">54</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab active"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>홈</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/></svg>추모일정</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></svg>고인정보</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17h14"/></svg>추모록</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l5-4 4 3 3-2 4 4"/></svg>사진첩</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12c0-.6 0-1.2-.1-1.7l1.7-1.3-1.5-2.6-2 .7c-.8-.7-1.7-1.2-2.7-1.5L14 4h-4l-.4 1.6c-1 .3-1.9.8-2.7 1.5l-2-.7-1.5 2.6 1.7 1.3c-.1.5-.1 1.1-.1 1.7s0 1.2.1 1.7l-1.7 1.3 1.5 2.6 2-.7c.8.7 1.7 1.2 2.7 1.5L10 20h4l.4-1.6c1-.3 1.9-.8 2.7-1.5l2 .7 1.5-2.6-1.7-1.3c.1-.5.1-1.1.1-1.7z"/></svg>설정</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <span class="tag">OPTION C</span>
+      <h3>한국 전통 모티프</h3>
+      <p>등잔 · 향로 · 국화. 다크 한지 배경 위 골드 라인. 제례 문화 결을 살린 가장 무게감 있는 톤. 어르신 사용자에게 친숙.</p>
+    </div>
+  </div>
+
+</div>
+
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"4edd5f8ec12a48cfa682ab8261b80a79","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

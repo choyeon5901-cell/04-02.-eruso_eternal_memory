@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>이루소 · Web Platform</title>
+  <link rel="stylesheet" href="../../colors_and_type.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <style>
+    html, body { margin: 0; padding: 0; background: #FAF8F5; }
+    #root { min-width: 1440px; }
+
+    /* ─── Tweaks 패널 ─── */
+    .tw-panel {
+      position: fixed; right: 24px; bottom: 24px; z-index: 9999;
+      width: 280px;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(20px) saturate(140%);
+      border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(31,53,86,.16), 0 2px 8px rgba(31,53,86,.06);
+      border: 1px solid rgba(31,53,86,.06);
+      padding: 18px 20px;
+      font: 400 13px/1.5 Pretendard, sans-serif;
+      display: none;
+    }
+    .tw-panel.open { display: block; }
+    .tw-title {
+      font: 600 12px/1 Pretendard; color: #6B7280; letter-spacing: .18em;
+      text-transform: uppercase; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tw-row { margin-bottom: 14px; }
+    .tw-label { font: 500 12px/1 Pretendard; color: #4B5563; margin-bottom: 6px; }
+    .tw-seg {
+      display: flex; gap: 4px; background: #F5F1E8; border-radius: 8px; padding: 3px;
+    }
+    .tw-seg button {
+      flex: 1; padding: 8px 10px; border: none;
+      background: transparent; cursor: pointer;
+      font: 500 12px/1 Pretendard; color: #9CA3AF;
+      border-radius: 6px; transition: all .15s;
+    }
+    .tw-seg button.active { background: #fff; color: #1F2937; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-weight: 600; }
+    .tw-close { background: none; border: none; cursor: pointer; color: #9CA3AF; padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Tweaks panel — 토글 시 우하단 노출 -->
+  <div id="tw-panel" class="tw-panel">
+    <div class="tw-title">
+      <span>Tweaks</span>
+      <button class="tw-close" onclick="document.getElementById('tw-panel').classList.remove('open')">
+        <i class="ph-light ph-x" style="font-size: 16px;"></i>
+      </button>
+    </div>
+    <div class="tw-row">
+      <div class="tw-label">로고 모드</div>
+      <div class="tw-seg" id="tw-logo">
+        <button data-val="personal" class="active">개인 (이루소)</button>
+        <button data-val="corporate">법인 ((주)이루소)</button>
+      </div>
+    </div>
+    <div style="font: 400 11px/1.55 Pretendard; color: #9CA3AF; margin-top: 4px;">
+      개인 운영자는 좌측을, 법인 전환 후에는 우측을 사용하시면 됩니다.
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="EruShared.jsx"></script>
+  <script type="text/babel" src="ScreenHome.jsx"></script>
+  <script type="text/babel" src="ScreenTemplates.jsx"></script>
+  <script type="text/babel" src="ScreenMessage.jsx"></script>
+  <script type="text/babel" src="ScreenAI.jsx"></script>
+  <script type="text/babel" src="ScreenAIPreview.jsx"></script>
+  <script type="text/babel" src="ScreenDashboard.jsx"></script>
+  <script type="text/babel" src="ScreenMemorialDetail.jsx"></script>
+  <script type="text/babel" src="ScreenReservation.jsx"></script>
+  <script type="text/babel" src="ScreenPayment.jsx"></script>
+  <script type="text/babel" src="ScreenMemorials.jsx"></script>
+  <script type="text/babel" src="ScreenSignup.jsx"></script>
+  <script type="text/babel" src="ScreenInvite.jsx"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "logoMode": "personal"
+    }/*EDITMODE-END*/;
+
+    // 동기 초기화: useEffect보다 먼저 window.__irusoLogoMode 설정 — 첫 렌더 시 IrusoLogo fallback이 올바른 값을 읽도록
+    window.__irusoLogoMode = localStorage.getItem('eruso-logo-mode') || 'personal';
+
+    const App = () => {
+      const [screen, setScreen] = useState(() => localStorage.getItem('eruso-screen') || 'home');
+      const [logoMode, setLogoMode] = useState(() => localStorage.getItem('eruso-logo-mode') || TWEAK_DEFAULTS.logoMode);
+
+      // 렌더 도중 동기 설정 — useEffect 이전에 IrusoLogo가 최신 값을 읽음
+      window.__irusoLogoMode = logoMode;
+
+      useEffect(() => {
+        localStorage.setItem('eruso-screen', screen);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }, [screen]);
+
+      useEffect(() => {
+        localStorage.setItem('eruso-logo-mode', logoMode);
+      }, [logoMode]);
+
+      // window 노출하여 Tweaks 패널에서 호출 가능
+      window.__setLogoMode = (m) => setLogoMode(m);
+
+      const navTabMap = {
+        home: 'home',
+        memorials: 'memorials',
+        'memorial-detail': 'memorials',
+        templates: 'templates',
+        ai: 'templates',
+        'ai-preview': 'templates',
+        message: 'memorials',
+        reservation: 'reservation',
+        payment: 'reservation',
+        dashboard: 'dashboard',
+        invite: 'dashboard',
+        signup: null,
+      };
+
+      return (
+        <div data-screen-label={screen} key={logoMode}>
+          <ErusoNav active={navTabMap[screen]} onNav={setScreen} user={screen !== 'home' && screen !== 'signup'} logoMode={logoMode}/>
+          {screen === 'home' && <ScreenHome onNav={setScreen}/>}
+          {screen === 'memorials' && <ScreenMemorials onNav={setScreen}/>}
+          {screen === 'memorial-detail' && <ScreenMemorialDetail onNav={setScreen}/>}
+          {screen === 'templates' && <ScreenTemplates onNav={setScreen}/>}
+          {screen === 'ai' && <ScreenAI onNav={setScreen}/>}
+          {screen === 'ai-preview' && <ScreenAIPreview onNav={setScreen}/>}
+          {screen === 'message' && <ScreenMessage onNav={setScreen}/>}
+          {screen === 'reservation' && <ScreenReservation onNav={setScreen}/>}
+          {screen === 'payment' && <ScreenPayment onNav={setScreen}/>}
+          {screen === 'dashboard' && <ScreenDashboard onNav={setScreen}/>}
+          {screen === 'signup' && <ScreenSignup onNav={setScreen}/>}
+          {screen === 'invite' && <ScreenInvite onNav={setScreen}/>}
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+    /* ─── Tweaks 패널 wiring ─── */
+    // 1) 호스트 메시지 리스너 먼저 등록
+    window.addEventListener('message', (e) => {
+      if (!e.data || !e.data.type) return;
+      if (e.data.type === '__activate_edit_mode') {
+        document.getElementById('tw-panel').classList.add('open');
+      } else if (e.data.type === '__deactivate_edit_mode') {
+        document.getElementById('tw-panel').classList.remove('open');
+      }
+    });
+    // 2) 등록 후 availability 알림
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+    // 3) segmented control 핸들러
+    document.querySelectorAll('#tw-logo button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.val;
+        document.querySelectorAll('#tw-logo button').forEach(b => b.classList.toggle('active', b.dataset.val === val));
+        window.__setLogoMode(val);
+        window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { logoMode: val } }, '*');
+      });
+    });
+
+    // 초기 활성 상태 복원
+    const initMode = localStorage.getItem('eruso-logo-mode') || 'personal';
+    document.querySelectorAll('#tw-logo button').forEach(b => b.classList.toggle('active', b.dataset.val === initMode));
+  </script>
+</body>
+</html>

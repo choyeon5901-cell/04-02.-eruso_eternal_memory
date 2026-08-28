@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 회사소개서 — 인쇄용</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-900: #1F3556;
+      --navy-700: #304D73;
+      --gold-600: #C7A65B;
+      --cream-50: #FAF8F5;
+      --ink-900: #1F2937;
+      --ink-500: #6B7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      background: #ddd;
+      color: var(--ink-900);
+      padding: 20px;
+      font-weight: 300;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .toolbar h1 { font-size: 15px; color: var(--navy-900); font-family: "Noto Serif KR", serif; }
+    .btn {
+      border: none;
+      background: var(--navy-900);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 20px;
+      padding: 18mm 16mm;
+      background: white;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      position: relative;
+      page-break-after: always;
+    }
+    .page.cover {
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 24mm;
+    }
+    .cover-logo-wrap {
+      position: absolute;
+      top: 20mm;
+      left: 16mm;
+      right: 16mm;
+      display: flex;
+      justify-content: flex-start;
+    }
+    .cover-logo {
+      display: block;
+      width: 88mm;
+      height: auto;
+    }
+    .page-logo {
+      height: 14mm;
+      width: auto;
+      display: block;
+      margin-bottom: 5mm;
+    }
+    .contact-logo {
+      height: 18mm;
+      width: auto;
+      display: block;
+      margin: 6mm 0 4mm;
+    }
+    .page.cover h2 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 6mm;
+      color: #ffffff !important;
+    }
+    .page.cover p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #f3f4f6 !important;
+      opacity: 1 !important;
+    }
+    .page.cover .cover-meta {
+      margin-top: 14mm;
+      font-size: 11px;
+      line-height: 1.8;
+      color: #e5e7eb !important;
+      opacity: 1 !important;
+    }
+    .page-num {
+      position: absolute;
+      bottom: 10mm;
+      right: 16mm;
+      font-size: 10px;
+      color: var(--ink-500);
+    }
+    .page.cover .page-num { color: rgba(255,255,255,0.65) !important; }
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-600);
+      margin-bottom: 4mm;
+    }
+    h2.title {
+      font-family: "Noto Serif KR", serif;
+      font-size: 20px;
+      color: var(--navy-900);
+      margin-bottom: 5mm;
+      font-weight: 600;
+    }
+    h3 {
+      font-size: 13px;
+      color: var(--navy-700);
+      margin: 4mm 0 2mm;
+      font-weight: 500;
+    }
+    p, li {
+      font-size: 11.5px;
+      line-height: 1.75;
+      color: var(--ink-900);
+    }
+    p.muted { color: var(--ink-500); }
+    ul { padding-left: 5mm; margin-bottom: 3mm; }
+    li { margin-bottom: 1.5mm; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin: 3mm 0 5mm;
+    }
+    th, td {
+      border: 1px solid rgba(31,53,86,0.12);
+      padding: 2.5mm 3mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: rgba(31,53,86,0.06);
+      color: var(--navy-900);
+      font-weight: 500;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5mm;
+    }
+    .value-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      margin: 4mm 0;
+    }
+    .card {
+      border: 1px solid rgba(31,53,86,0.1);
+      padding: 3mm;
+      border-radius: 4px;
+      background: var(--cream-50);
+    }
+    .card b { display: block; font-size: 11px; color: var(--navy-900); margin-bottom: 1mm; }
+    .card span { font-size: 10px; color: var(--ink-500); line-height: 1.5; }
+    .diagram {
+      font-family: monospace;
+      font-size: 9px;
+      line-height: 1.45;
+      background: var(--cream-50);
+      border: 1px solid rgba(31,53,86,0.1);
+      padding: 4mm;
+      margin: 3mm 0;
+      white-space: pre;
+      color: var(--navy-700);
+    }
+    .contact-box {
+      margin-top: auto;
+      padding: 5mm;
+      background: var(--navy-900);
+      color: var(--cream-50);
+      border-radius: 4px;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+    .contact-box .gold { color: var(--gold-600); }
+    .badge { font-size: 9px; color: var(--gold-600); }
+    .quote {
+      margin: 5mm 0;
+      padding: 4mm 5mm;
+      border-left: 3px solid var(--gold-600);
+      background: var(--cream-50);
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px;
+      color: var(--navy-900);
+      line-height: 1.7;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .toolbar { display: none; }
+      .page { box-shadow: none; margin: 0; }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1>회사소개서 · A4 세로 · 8페이지</h1>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" type="button" onclick="window.print()">인쇄 / PDF</button>
+      <a class="btn" href="proposal_print.html" style="background:var(--navy-700);">기능 제안서</a>
+    </div>
+  </div>
+
+  <!-- P1 표지 -->
+  <section class="page cover">
+    <div class="cover-logo-wrap">
+      <img class="cover-logo" src="assets/logo-eruso-white.png" alt="이루소" />
+    </div>
+    <h2>회사소개서</h2>
+    <p>조문이 끝난 뒤에도, 기억은 이어집니다<br />디지털 추모 통합 플랫폼</p>
+    <div class="cover-meta">
+      문서 버전 2026-08-11<br />
+      이루소 · 대표 강동안 · 개인사업자<br />
+      010-2960-8688 · dn5901@eruso.co.kr · www.eruso.co.kr
+    </div>
+    <span class="page-num">01</span>
+  </section>
+
+  <!-- P2 회사 개요 -->
+  <section class="page">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Company</p>
+    <h2 class="title">1. 회사 개요</h2>
+    <div class="quote">“조문이 끝난 뒤에도, 기억은 이어져야 합니다.”</div>
+    <h3>1.1 우리가 하는 일</h3>
+    <p>이루소는 <strong>디지털 추모 통합 플랫폼</strong>을 운영하는 기업입니다. 장례·봉안·추모 시설과 유족·방문자가 같은 데이터 위에서 추모관·부고·제사·현장 안내를 이어갈 수 있도록, 홈페이지·웹·앱·관리시스템·온라인 제사당·키오스크를 하나의 업무 흐름으로 연결합니다.</p>
+    <p class="muted" style="margin-top:3mm;">조문객은 흩어지고, 사진과 메시지는 채팅방에 묻히며, 기일이 되어도 다시 모을 자리가 없는—사후 케어의 빈틈을 플랫폼으로 메웁니다.</p>
+    <h3>1.2 미션 · 비전</h3>
+    <div class="value-cards">
+      <div class="card"><b>미션</b><span>고인의 삶을 품위 있게 보존하고, 가족이 언제 어디서나 함께 기억할 수 있는 자리를 만듭니다.</span></div>
+      <div class="card"><b>비전</b><span>장례·추모 산업의 사후 케어 표준이 되는 디지털 추모 인프라를 구축합니다.</span></div>
+      <div class="card"><b>B2B</b><span>시설·상조·종교기관에 상담→개설→운영 CMS와 현장 QR·키오스크를 제공합니다.</span></div>
+      <div class="card"><b>B2C</b><span>유족·방문자에게 추모관·방명록·제사·기일 알림을 끊김 없이 제공합니다.</span></div>
+    </div>
+    <span class="page-num">02</span>
+  </section>
+
+  <!-- P3 회사 정보 -->
+  <section class="page">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Profile</p>
+    <h2 class="title">2. 회사 정보</h2>
+    <table>
+      <tr><th style="width:28%;">항목</th><th>내용</th></tr>
+      <tr><td>상호</td><td>이루소</td></tr>
+      <tr><td>사업자 형태</td><td>개인사업자</td></tr>
+      <tr><td>대표</td><td>강동안</td></tr>
+      <tr><td>사업 영역</td><td>정보시스템 개발·유지관리 · IT 운영 · 교육 · 디지털 추모 플랫폼</td></tr>
+      <tr><td>주요 서비스</td><td>디지털 추모관, 부고·방명록, 온라인 제사당, 현장 키오스크, 관리자 CMS</td></tr>
+      <tr><td>웹사이트</td><td>www.eruso.co.kr · erum2026.co.kr (서비스)</td></tr>
+      <tr><td>연락처</td><td>010-2960-8688 · dn5901@eruso.co.kr</td></tr>
+      <tr><td>소재지</td><td>세종특별자치시 조치원읍 장안로 41, 세종창업빌 104호</td></tr>
+    </table>
+    <h3>핵심 가치</h3>
+    <div class="value-cards">
+      <div class="card"><b>품위</b><span>추모의 정서에 맞는 차분하고 신뢰 있는 경험</span></div>
+      <div class="card"><b>연결</b><span>시설·유족·방문자를 하나의 추모관으로 연결</span></div>
+      <div class="card"><b>지속</b><span>조문 이후에도 기일·제사·기억이 이어지도록</span></div>
+      <div class="card"><b>기술</b><span>AI·보안·다채널로 현장과 온라인의 간극을 줄임</span></div>
+    </div>
+    <span class="page-num">03</span>
+  </section>
+
+  <!-- P4 사업 구조 -->
+  <section class="page">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Business</p>
+    <h2 class="title">3. 사업 구조</h2>
+    <h3>3.1 고객 · 파트너</h3>
+    <div class="two-col">
+      <div>
+        <h3>B2B 파트너</h3>
+        <ul>
+          <li>장례식장 · 상조회사</li>
+          <li>봉안당 · 추모공원</li>
+          <li>종교기관 · 관련 시설</li>
+        </ul>
+        <p class="muted">상담 접수부터 추모관 개설·권한·정산까지 CMS로 운영합니다.</p>
+      </div>
+      <div>
+        <h3>B2C 이용자</h3>
+        <ul>
+          <li>유족 · 가족 공동 운영자</li>
+          <li>조문·추모 방문자</li>
+          <li>온라인 제사 참석자</li>
+        </ul>
+        <p class="muted">웹·앱에서 추모관·방명록·제사·기일 알림을 이용합니다.</p>
+      </div>
+    </div>
+    <h3>3.2 수익 모델</h3>
+    <table>
+      <tr><th>구분</th><th>내용</th></tr>
+      <tr><td>구독 요금제</td><td>FREE · 기억의 보존 · 기억의 공유 · 기억의 영속 (4단계)</td></tr>
+      <tr><td>온라인 제사당</td><td>성심 일반 · 성심 프리미엄 · 향우 3D(예정) 이용권</td></tr>
+      <tr><td>포인트 · 부가</td><td>사진·방명록 팩, AI 복원·콘텐츠 등 부가 이용</td></tr>
+      <tr><td>B2B 제휴</td><td>시설 단위 패키지 · 화이트라벨 · 키오스크·QR 현장 도입</td></tr>
+    </table>
+    <span class="page-num">04</span>
+  </section>
+
+  <!-- P5 플랫폼 -->
+  <section class="page">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Platform</p>
+    <h2 class="title">4. 플랫폼 구성</h2>
+    <div class="diagram">┌──────────────── 이루소 통합 추모 플랫폼 ────────────────┐
+│ 홈페이지 │ 웹(사용자) │ 웹(관리자) │ 사용자 앱(APK)      │
+│ 관리자앱*│ 제사당 웹  │ 제사당 앱  │ 키오스크 · *웹 우선 │
+└────────────────── FastAPI · MariaDB · AI 엔진 ──────────┘</div>
+    <table>
+      <tr><th>#</th><th>채널</th><th>역할</th><th>상태</th></tr>
+      <tr><td>1</td><td>홈페이지</td><td>브랜드·서비스 안내·상담 유입</td><td>운영</td></tr>
+      <tr><td>2</td><td>웹(사용자)</td><td>추모관·부고·요금제·공개 조문</td><td>운영</td></tr>
+      <tr><td>3</td><td>웹(관리자)</td><td>B2B CMS·상담·통계·정산</td><td>운영</td></tr>
+      <tr><td>4</td><td>사용자 앱</td><td>유족 모바일·사진·방명록</td><td>운영</td></tr>
+      <tr><td>5</td><td>관리자</td><td>현장·이동 관리</td><td>웹 우선</td></tr>
+      <tr><td>6</td><td>제사당 웹·앱</td><td>성심 일반·프리미엄 · 향우 3D</td><td>3D 예정</td></tr>
+      <tr><td>7</td><td>키오스크</td><td>봉안·추모시설 현장 음성·터치 안내</td><td>운영</td></tr>
+    </table>
+    <h3>서비스 흐름</h3>
+    <p class="diagram">[상담·가입] → [고인·추모관] → [조문·제사·현장] → [운영·개선·고도화]</p>
+    <span class="page-num">05</span>
+  </section>
+
+  <!-- P6 차별화 -->
+  <section class="page">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Differentiation</p>
+    <h2 class="title">5. 차별화 · 핵심 역량</h2>
+    <div class="two-col">
+      <div>
+        <h3>디지털 추모관</h3>
+        <ul>
+          <li>고인 프로필·영정·배경·BGM</li>
+          <li>사진첩·일정·부고장·방명록</li>
+          <li>공개/비공개 · 가족 공동 운영</li>
+          <li>템플릿·탭 권한(시설 맞춤)</li>
+        </ul>
+        <h3>현장 연동</h3>
+        <ul>
+          <li>QR 조문·방명록</li>
+          <li>키오스크 음성·위치 안내</li>
+          <li>화이트라벨·시설 전용 페이지</li>
+        </ul>
+      </div>
+      <div>
+        <h3>AI 추모</h3>
+        <ul>
+          <li>AI 사진 복원</li>
+          <li>추모 콘텐츠팩·영상·BGM</li>
+          <li>RAG 기억 안내 대화</li>
+          <li>추모 아바타 3DGS <span class="badge">베타</span></li>
+        </ul>
+        <h3>온라인 제사당</h3>
+        <ul>
+          <li>성심 일반 — 실시간 제사</li>
+          <li>성심 프리미엄 — 15단계 예식</li>
+          <li>향우 3D 프리미엄 <span class="badge">예정</span></li>
+        </ul>
+      </div>
+    </div>
+    <h3>기술 · 보안</h3>
+    <p>FastAPI · React · Expo/React Native · RAG/SadTalker/3DGS · AES-256 개인정보 암호화 · JWT · 관리자 2FA</p>
+    <span class="page-num">06</span>
+  </section>
+
+  <!-- P7 제휴·요금 -->
+  <section class="page">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Partnership</p>
+    <h2 class="title">6. 제휴 가치 · 요금 안내</h2>
+    <h3>파트너에게 드리는 가치</h3>
+    <div class="value-cards">
+      <div class="card"><b>사후 케어 수익</b><span>조문 이후 요금제·제사·AI 부가로 이어지는 수익 구조</span></div>
+      <div class="card"><b>원스톱 운영</b><span>상담 → 승인 → 추모관 개설 → 권한·정산을 한 CMS에서</span></div>
+      <div class="card"><b>현장 디지털화</b><span>QR·키오스크로 안내·조문 경험을 높입니다</span></div>
+      <div class="card"><b>브랜드 신뢰</b><span>품위 있는 추모 UX로 시설·상조의 사후 케어 이미지를 강화</span></div>
+    </div>
+    <h3>요금제 (안내)</h3>
+    <table>
+      <tr><th>요금제</th><th>가격</th><th>핵심 혜택</th></tr>
+      <tr><td>무료 FREE</td><td>0원</td><td>추모관 1 · 사진 1 · 방명록 5</td></tr>
+      <tr><td>기억의 보존</td><td>9,900원/년</td><td>추모관 5 · 사진 20 · 자동 백업</td></tr>
+      <tr><td>기억의 공유</td><td>29,900원/년</td><td>추모관 10 · 공동운영 · 기일알림 · RAG</td></tr>
+      <tr><td>기억의 영속</td><td>99,000원/3년</td><td>추모관 100 · 전 기능 · Export</td></tr>
+    </table>
+    <p class="muted">B2B 시설 패키지·화이트라벨은 상담 후 맞춤 제안합니다.</p>
+    <span class="page-num">07</span>
+  </section>
+
+  <!-- P8 도입·연락 -->
+  <section class="page" style="display:flex;flex-direction:column;">
+    <img class="page-logo" src="assets/logo-eruso.png" alt="이루소" />
+    <p class="eyebrow">Contact</p>
+    <h2 class="title">7. 함께하는 방법 · 문의</h2>
+    <table>
+      <tr><th>단계</th><th>내용</th></tr>
+      <tr><td>1. 상담</td><td>시설·상품에 맞는 패키지·요금제 협의</td></tr>
+      <tr><td>2. 데모</td><td>추모관·관리자·제사당·앱·키오스크 시연</td></tr>
+      <tr><td>3. 시범 운영</td><td>상담 워크플로 기반 추모관 개설</td></tr>
+      <tr><td>4. 정식 운영</td><td>화이트라벨·시설 전용 페이지 확대</td></tr>
+    </table>
+    <p style="margin-top:6mm;">더 자세한 기능 명세는 <strong>업무시스템 기능 사업제안서</strong>를 참고해 주세요.</p>
+    <div class="contact-box" style="margin-top:8mm;">
+      <strong style="font-size:13px;">이루소</strong> · 대표 강동안 · 개인사업자<br />
+      <span class="gold">010-2960-8688</span> · dn5901@eruso.co.kr · www.eruso.co.kr<br />
+      세종특별자치시 조치원읍 장안로 41, 세종창업빌 104호
+    </div>
+    <span class="page-num">08</span>
+  </section>
+</body>
+</html>

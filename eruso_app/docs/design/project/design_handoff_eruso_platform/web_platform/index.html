@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1440">
+  <title>이루소 · Web Platform (Design Reference)</title>
+  <link rel="stylesheet" href="../design_system/colors_and_type.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <style>
+    html, body { margin: 0; padding: 0; background: #FAF8F5; }
+    #root { min-width: 1440px; }
+  </style>
+  <script>
+    // 핸드오프 폴더 구조에 맞춰 ../../assets/* → ../design_system/assets/* 리다이렉트
+    window.addEventListener('DOMContentLoaded', () => {
+      const fix = () => {
+        document.querySelectorAll('img').forEach(img => {
+          if (img.src.includes('../../assets/')) img.src = img.src.replace('../../assets/', '../design_system/assets/');
+        });
+        document.querySelectorAll('*').forEach(el => {
+          const bg = el.style.backgroundImage;
+          if (bg && bg.includes('../../assets/')) {
+            el.style.backgroundImage = bg.replace(/\.\.\/\.\.\/assets\//g, '../design_system/assets/');
+          }
+        });
+      };
+      new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, attributes: true });
+      setTimeout(fix, 100);
+    });
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script type="text/babel" src="EruShared.jsx"></script>
+  <script type="text/babel" src="ScreenHome.jsx"></script>
+  <script type="text/babel" src="ScreenTemplates.jsx"></script>
+  <script type="text/babel" src="ScreenMessage.jsx"></script>
+  <script type="text/babel" src="ScreenAI.jsx"></script>
+  <script type="text/babel" src="ScreenAIPreview.jsx"></script>
+  <script type="text/babel" src="ScreenDashboard.jsx"></script>
+  <script type="text/babel" src="ScreenMemorialDetail.jsx"></script>
+  <script type="text/babel" src="ScreenReservation.jsx"></script>
+  <script type="text/babel" src="ScreenPayment.jsx"></script>
+  <script type="text/babel" src="ScreenMemorials.jsx"></script>
+  <script type="text/babel" src="ScreenSignup.jsx"></script>
+  <script type="text/babel" src="ScreenInvite.jsx"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+    // 첫 렌더 전 동기 초기화 (IrusoLogo의 window 폴백이 정확한 값을 읽도록)
+    window.__irusoLogoMode = localStorage.getItem('eruso-logo-mode') || 'personal';
+
+    const App = () => {
+      const [screen, setScreen] = useState(() => localStorage.getItem('eruso-screen') || 'home');
+      const [logoMode, setLogoMode] = useState(() => localStorage.getItem('eruso-logo-mode') || 'personal');
+
+      // 렌더 도중 동기 설정 (useEffect 이전)
+      window.__irusoLogoMode = logoMode;
+
+      useEffect(() => {
+        localStorage.setItem('eruso-screen', screen);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }, [screen]);
+
+      useEffect(() => {
+        localStorage.setItem('eruso-logo-mode', logoMode);
+      }, [logoMode]);
+
+      const navTabMap = {
+        home: 'home', memorials: 'memorials', 'memorial-detail': 'memorials',
+        templates: 'templates', ai: 'templates', 'ai-preview': 'templates',
+        message: 'memorials', reservation: 'reservation', payment: 'reservation',
+        dashboard: 'dashboard', invite: 'dashboard', signup: null,
+      };
+
+      return (
+        <div key={logoMode}>
+          <ErusoNav active={navTabMap[screen]} onNav={setScreen} user={screen !== 'home' && screen !== 'signup'} logoMode={logoMode}/>
+          {screen === 'home' && <ScreenHome onNav={setScreen}/>}
+          {screen === 'memorials' && <ScreenMemorials onNav={setScreen}/>}
+          {screen === 'memorial-detail' && <ScreenMemorialDetail onNav={setScreen}/>}
+          {screen === 'templates' && <ScreenTemplates onNav={setScreen}/>}
+          {screen === 'ai' && <ScreenAI onNav={setScreen}/>}
+          {screen === 'ai-preview' && <ScreenAIPreview onNav={setScreen}/>}
+          {screen === 'message' && <ScreenMessage onNav={setScreen}/>}
+          {screen === 'reservation' && <ScreenReservation onNav={setScreen}/>}
+          {screen === 'payment' && <ScreenPayment onNav={setScreen}/>}
+          {screen === 'dashboard' && <ScreenDashboard onNav={setScreen}/>}
+          {screen === 'signup' && <ScreenSignup onNav={setScreen}/>}
+          {screen === 'invite' && <ScreenInvite onNav={setScreen}/>}
+        </div>
+      );
+    };
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

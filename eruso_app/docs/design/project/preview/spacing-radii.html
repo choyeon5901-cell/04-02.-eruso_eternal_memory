@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 28px; background: #FAF8F5; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .b { width: 64px; height: 64px; background: linear-gradient(135deg, #304D73, #4A6B96); }
+  .nm { font: 600 11px/1 var(--eruso-font-sans); color: #1F2937; }
+  .vl { font: 500 10px/1 var(--eruso-font-sans); color: #9CA3AF; }
+  .ttl { font: 600 11px/1 var(--eruso-font-sans); color: #6B7280; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
+</style></head>
+<body>
+  <div class="ttl">Border Radius</div>
+  <div class="grid">
+    <div class="item"><div class="b" style="border-radius:4px"></div><div class="nm">xs</div><div class="vl">4px</div></div>
+    <div class="item"><div class="b" style="border-radius:8px"></div><div class="nm">sm</div><div class="vl">8px</div></div>
+    <div class="item"><div class="b" style="border-radius:12px"></div><div class="nm">md</div><div class="vl">12px</div></div>
+    <div class="item"><div class="b" style="border-radius:16px"></div><div class="nm">lg ★</div><div class="vl">16px</div></div>
+    <div class="item"><div class="b" style="border-radius:24px"></div><div class="nm">xl</div><div class="vl">24px</div></div>
+    <div class="item"><div class="b" style="border-radius:32px"></div><div class="nm">2xl</div><div class="vl">32px</div></div>
+    <div class="item"><div class="b" style="border-radius:999px"></div><div class="nm">full</div><div class="vl">pill</div></div>
+  </div>
+</body></html>

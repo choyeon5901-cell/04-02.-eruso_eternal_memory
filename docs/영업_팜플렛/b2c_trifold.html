@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 영업 팜플렛 — B2C 안내용</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-900: #1F3556;
+      --navy-800: #243F66;
+      --navy-700: #304D73;
+      --gold-600: #C7A65B;
+      --cream-50: #FAF8F5;
+      --cream-100: #F5F1E8;
+      --ink-900: #1F2937;
+      --ink-500: #6B7280;
+      --ink-400: #9CA3AF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      background: #e8ebe8;
+      color: var(--ink-900);
+      padding: 24px;
+    }
+
+    .toolbar {
+      max-width: 320mm;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar h1 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 18px;
+      color: var(--navy-900);
+      font-weight: 600;
+    }
+    .toolbar p { font-size: 13px; color: var(--ink-500); }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--navy-700);
+      background: var(--navy-900);
+      color: var(--cream-50);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn.ghost {
+      background: transparent;
+      color: var(--navy-900);
+    }
+
+    .sheet-label {
+      max-width: 297mm;
+      margin: 28px auto 10px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-400);
+    }
+
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      margin: 0 auto 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--cream-50);
+      box-shadow: 0 12px 40px rgba(31, 53, 86, 0.18);
+      overflow: hidden;
+    }
+
+    .panel {
+      position: relative;
+      padding: 14mm 10mm;
+      border-right: 1px dashed rgba(31, 53, 86, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    .panel:last-child { border-right: none; }
+
+    .brand {
+      font-family: "Cormorant Garamond", "Noto Serif KR", serif;
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cream-50);
+      line-height: 1;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-600);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .headline {
+      font-family: "Noto Serif KR", serif;
+      font-size: 22px;
+      line-height: 1.45;
+      font-weight: 600;
+      color: var(--navy-900);
+      margin-bottom: 14px;
+    }
+    .headline.light { color: var(--cream-50); font-size: 24px; }
+
+    .sub {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--ink-500);
+      font-weight: 300;
+    }
+    .sub.light { color: rgba(250, 248, 245, 0.82); }
+
+    .body {
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--ink-900);
+      font-weight: 300;
+    }
+
+    .divider {
+      width: 36px;
+      height: 1px;
+      background: var(--gold-600);
+      margin: 16px 0;
+    }
+
+    .feature {
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .feature li {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      align-items: start;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .feature .num {
+      color: var(--gold-600);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .feature strong {
+      display: block;
+      font-weight: 500;
+      color: var(--navy-900);
+      margin-bottom: 2px;
+    }
+    .feature span { color: var(--ink-500); font-weight: 300; }
+
+    .plans {
+      display: grid;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .plan {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(31, 53, 86, 0.1);
+    }
+    .plan:last-of-type { border-bottom: none; }
+    .plan .name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--navy-900);
+    }
+    .plan .name .star {
+      color: var(--gold-600);
+      font-size: 11px;
+      margin-left: 4px;
+      font-weight: 400;
+    }
+    .plan .price {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 15px;
+      color: var(--navy-800);
+      font-weight: 600;
+      text-align: right;
+    }
+    .plan .desc {
+      grid-column: 1 / -1;
+      font-size: 11.5px;
+      color: var(--ink-500);
+      font-weight: 300;
+      line-height: 1.5;
+    }
+    .plan.featured {
+      background: rgba(199, 166, 91, 0.08);
+      margin: 0 -6px;
+      padding: 8px 6px 10px;
+      border-radius: 4px;
+      border-bottom: none;
+    }
+
+    .trust {
+      margin-top: auto;
+      padding-top: 12px;
+      font-size: 11px;
+      color: var(--ink-400);
+      line-height: 1.7;
+    }
+
+    .value-line {
+      margin-top: auto;
+      padding-top: 16px;
+      font-family: "Noto Serif KR", serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--navy-800);
+    }
+
+    .cover {
+      background:
+        linear-gradient(165deg, rgba(31,53,86,0.5) 0%, rgba(31,53,86,0.78) 50%, rgba(31,53,86,0.9) 100%),
+        url("../../frontend/public/assets/spa-still-life-with-natural-elements.jpg") center/cover;
+      color: var(--cream-50);
+      justify-content: flex-end;
+      padding-bottom: 18mm;
+    }
+
+    .back {
+      background: var(--navy-900);
+      color: var(--cream-50);
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .qr-box {
+      width: 38mm;
+      height: 38mm;
+      background: var(--cream-50);
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--gold-600);
+      overflow: hidden;
+      padding: 2mm;
+    }
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .qr-caption {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: rgba(250,248,245,0.72);
+    }
+
+    .cta {
+      font-family: "Noto Serif KR", serif;
+      font-size: 18px;
+      color: var(--cream-50);
+    }
+    .contact {
+      font-size: 11px;
+      line-height: 1.8;
+      color: rgba(250,248,245,0.72);
+    }
+    .contact .gold { color: var(--gold-600); }
+
+    .fold-hint {
+      position: absolute;
+      top: 4mm;
+      right: 4mm;
+      font-size: 9px;
+      color: rgba(31,53,86,0.28);
+      letter-spacing: 0.04em;
+    }
+    .cover .fold-hint,
+    .back .fold-hint { color: rgba(250,248,245,0.28); }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .toolbar, .sheet-label { display: none !important; }
+      .sheet {
+        box-shadow: none;
+        page-break-after: always;
+        margin: 0;
+      }
+      .panel { border-right: none; }
+      @page { size: A4 landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <h1>이루소 B2C 안내용 · 3단 접지</h1>
+      <p>인쇄: A4 가로 · 요금은 공식 정책 기준 · 연락처·QR(www.eruso.co.kr) 반영 완료</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn ghost" onclick="window.print()">인쇄 / PDF</button>
+      <a class="btn" href="b2b_trifold.html">B2B 시안 보기</a>
+    </div>
+  </div>
+
+  <div class="sheet-label">겉면 — 왼쪽: 날개 / 가운데: 뒷표지 / 오른쪽: 앞표지</div>
+  <section class="sheet" aria-label="겉면">
+    <article class="panel">
+      <span class="fold-hint">날개</span>
+      <p class="eyebrow">Remember</p>
+      <h2 class="headline" style="font-size:18px;">가족이 지키는<br />조용한 추모 공간</h2>
+      <div class="divider"></div>
+      <p class="body">
+        SNS처럼 흘려보내지 않고,<br />
+        필요할 때 다시 찾는 자리.
+      </p>
+      <p class="trust" style="margin-top:auto;">
+        공개 범위는 가족이 관리합니다
+      </p>
+    </article>
+
+    <article class="panel back">
+      <span class="fold-hint">뒷표지</span>
+      <p class="eyebrow">Start</p>
+      <p class="cta">내 추모관 만들기</p>
+      <div class="qr-wrap">
+        <div class="qr-box">
+          <img src="qr_eruso.png" alt="QR — http://www.eruso.co.kr" />
+        </div>
+        <p class="qr-caption">www.eruso.co.kr</p>
+      </div>
+      <p class="contact">
+        무료로 시작하고,<br />필요할 때 보존을 이어가세요
+      </p>
+      <p class="contact">
+        <span class="gold">www.eruso.co.kr</span><br />
+        010-2960-8688<br />
+        dn5901@eruso.co.kr
+      </p>
+      <p class="contact" style="margin-top:4px;font-size:10px;line-height:1.6;">
+        (주)이루소 · 강동안 대표<br />
+        세종특별자치시 조치원읍 장안로 41, 세종창업빌 104호
+      </p>
+    </article>
+
+    <article class="panel cover">
+      <span class="fold-hint">앞표지</span>
+      <p class="brand">이루소</p>
+      <div class="divider" style="margin:18px 0 16px;"></div>
+      <h2 class="headline light">함께 기억하고,<br />오래 간직하는 자리</h2>
+      <p class="sub light">고인의 삶을 품위 있게 남기는<br />디지털 추모관</p>
+    </article>
+  </section>
+
+  <div class="sheet-label">안쪽 — 왼쪽: 공감 / 가운데: 이용 / 오른쪽: 요금</div>
+  <section class="sheet" aria-label="안쪽">
+    <article class="panel">
+      <span class="fold-hint">1단</span>
+      <p class="eyebrow">Together</p>
+      <h2 class="headline">멀리 있어도,<br />같은 자리에서</h2>
+      <div class="divider"></div>
+      <p class="body">
+        사진 한 장, 짧은 인사,<br />
+        그날의 이야기를<br />
+        한곳에 모아 둡니다.
+      </p>
+      <p class="value-line">
+        SNS처럼 흘려보내지 않고,<br />
+        가족이 지키는<br />
+        <strong>조용한 추모 공간</strong>입니다.
+      </p>
+    </article>
+
+    <article class="panel" style="background:var(--cream-100);">
+      <span class="fold-hint">2단</span>
+      <p class="eyebrow">How</p>
+      <h2 class="headline">이렇게<br />남깁니다</h2>
+      <div class="divider"></div>
+      <ul class="feature">
+        <li>
+          <span class="num">01</span>
+          <div><strong>추모관 만들기</strong><span>이름과 사진으로 공간 열기</span></div>
+        </li>
+        <li>
+          <span class="num">02</span>
+          <div><strong>기억 모으기</strong><span>사진 · 방명록 · 가족 초대</span></div>
+        </li>
+        <li>
+          <span class="num">03</span>
+          <div><strong>다시 찾기</strong><span>기일 알림 · 헌화 · 추모 음악</span></div>
+        </li>
+        <li>
+          <span class="num">04</span>
+          <div><strong>오래 지키기</strong><span>자동 백업으로 안심 보존</span></div>
+        </li>
+      </ul>
+    </article>
+
+    <article class="panel">
+      <span class="fold-hint">3단</span>
+      <p class="eyebrow">Plans</p>
+      <h2 class="headline">부담 없이,<br />필요한 만큼</h2>
+      <div class="divider"></div>
+      <div class="plans">
+        <div class="plan">
+          <div class="name">무료</div>
+          <div class="price">0원</div>
+          <div class="desc">추모관 1개로 시작</div>
+        </div>
+        <div class="plan">
+          <div class="name">기억의 보존</div>
+          <div class="price">연 9,900</div>
+          <div class="desc">사진·백업을 더 넉넉히</div>
+        </div>
+        <div class="plan featured">
+          <div class="name">기억의 공유<span class="star">추천</span></div>
+          <div class="price">연 29,900</div>
+          <div class="desc">가족 공동운영 · 기일알림 · 헌화</div>
+        </div>
+        <div class="plan">
+          <div class="name">기억의 영속</div>
+          <div class="price">99,000</div>
+          <div class="desc">오래 남기는 선택</div>
+        </div>
+      </div>
+      <p class="trust">
+        가족 공개 범위 관리 · 개인정보 보호 · 장기 보존<br />
+        QR로 지금 시작하기
+      </p>
+    </article>
+  </section>
+</body>
+</html>

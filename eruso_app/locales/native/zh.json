@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Eruso 永恒记忆",
+    "NSPhotoLibraryUsageDescription": "需要访问相册以上传追思照片。"
+  },
+  "android": {
+    "app_name": "Eruso 永恒记忆"
+  }
+}

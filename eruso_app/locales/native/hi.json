@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Eruso शाश्वत स्मृति",
+    "NSPhotoLibraryUsageDescription": "स्मारक फ़ोटो अपलोड करने के लिए गैलरी की अनुमति आवश्यक है।"
+  },
+  "android": {
+    "app_name": "Eruso शाश्वत स्मृति"
+  }
+}

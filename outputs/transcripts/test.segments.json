@@ -1,0 +1,20 @@
+{
+  "audio_path": "C:\\GitHub\\04-02. eruso_eternal_memory\\test.m4a",
+  "model_size": "base",
+  "language": "ko",
+  "use_vad": true,
+  "chunk_seconds": 60,
+  "overlap_seconds": 2,
+  "files_processed": [
+    "outputs\\transcripts\\_work\\test\\vad\\chunk_00000_0_10867_vad_000_0_10867.wav"
+  ],
+  "segments": [
+    {
+      "source_file": "outputs\\transcripts\\_work\\test\\vad\\chunk_00000_0_10867_vad_000_0_10867.wav",
+      "start": 0.0,
+      "end": 14.72,
+      "text": "아깝게"
+    }
+  ],
+  "transcript_path": "outputs\\transcripts\\test.transcript.txt"
+}

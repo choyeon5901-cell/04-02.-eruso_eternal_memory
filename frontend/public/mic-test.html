@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎙️ 키오스크 마이크 테스트</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    background: radial-gradient(ellipse at top, #1a237e 0%, #0a0e1a 60%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    gap: 32px;
+  }
+  h1 { font-size: 28px; font-weight: 800; }
+  .sub { color: rgba(255,255,255,0.5); font-size: 15px; }
+
+  /* 상태 바 */
+  .status-bar {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+  }
+  .badge {
+    padding: 6px 16px; border-radius: 20px; font-size: 13px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+  }
+  .badge.ok    { background: rgba(35,134,54,0.2); border-color: #238636; }
+  .badge.fail  { background: rgba(218,58,51,0.2); border-color: #da3a33; }
+  .badge.wait  { background: rgba(139,148,158,0.2); border-color: #8b949e; }
+
+  /* 마이크 버튼 */
+  .mic-btn {
+    width: 180px; height: 180px; border-radius: 50%; border: none;
+    font-size: 64px; cursor: pointer; transition: all 0.3s;
+    background: linear-gradient(135deg,#1e88e5,#1565c0);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mic-btn.listening {
+    background: linear-gradient(135deg,#e53935,#b71c1c);
+    animation: pulse 1.2s infinite;
+  }
+  .mic-btn.processing { background: linear-gradient(135deg,#546e7a,#37474f); cursor: wait; }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0px rgba(255,80,80,0.5); }
+    70%  { box-shadow: 0 0 0 30px rgba(255,80,80,0); }
+    100% { box-shadow: 0 0 0 0px rgba(255,80,80,0); }
+  }
+
+  /* 음량 바 */
+  .vol-wrap { width: 320px; height: 12px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; }
+  .vol-bar  { height: 100%; background: #1e88e5; border-radius: 6px; transition: width 0.05s; width: 0%; }
+
+  /* 결과 박스 */
+  .result-box {
+    width: 100%; max-width: 700px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px; padding: 24px 28px;
+  }
+  .result-box h3 { color: rgba(255,255,255,0.5); font-size: 13px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .transcript { font-size: 22px; line-height: 1.6; margin-bottom: 8px; }
+  .corrected  { font-size: 16px; color: rgba(255,255,255,0.5); }
+  .intent-row { display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; }
+  .intent-icon { font-size: 28px; }
+  .intent-label { font-size: 18px; }
+  .response-text {
+    background: rgba(30,136,229,0.12); border: 1px solid rgba(30,136,229,0.3);
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 20px; line-height: 1.7; white-space: pre-line;
+  }
+  .location-box {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.05); border-radius: 10px; padding: 12px 16px;
+  }
+  .location-label { color: rgba(255,255,255,0.4); font-size: 13px; margin-bottom: 4px; }
+  .location-val { color: #64b5f6; font-size: 20px; font-weight: 700; }
+
+  audio { width: 100%; border-radius: 8px; margin-top: 12px; }
+
+  .log-box {
+    width: 100%; max-width: 700px;
+    background: #0d1117; border: 1px solid #21262d;
+    border-radius: 12px; padding: 16px;
+    font-family: monospace; font-size: 12px;
+    max-height: 160px; overflow-y: auto;
+  }
+  .log-line { padding: 3px 0; border-bottom: 1px solid #21262d; }
+  .log-ok   { color: #3fb950; }
+  .log-err  { color: #f85149; }
+  .log-info { color: #8b949e; }
+
+  button.text-btn {
+    padding: 12px 28px; font-size: 16px; font-weight: 700;
+    border-radius: 40px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.07); color: #fff; cursor: pointer;
+    transition: background 0.2s;
+  }
+  button.text-btn:hover { background: rgba(255,255,255,0.12); }
+
+  /* API URL 입력 */
+  .api-row { display: flex; gap: 10px; width: 100%; max-width: 700px; }
+  .api-row input {
+    flex: 1; padding: 10px 14px; font-size: 14px;
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 8px; color: #fff; outline: none;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎙️ 키오스크 마이크 테스트</h1>
+<p class="sub">은하수공원 봉안당 AI 음성 안내 시스템 — 마이크 연동 테스트</p>
+
+<!-- 상태 배지 -->
+<div class="status-bar">
+  <div class="badge wait" id="badge-https">🔒 HTTPS 확인 중...</div>
+  <div class="badge wait" id="badge-mic">🎙️ 마이크 권한</div>
+  <div class="badge wait" id="badge-api">🔌 API 서버</div>
+</div>
+
+<!-- API URL 설정 -->
+<div class="api-row">
+  <input id="api-url" value="" placeholder="API 서버 URL (예: https://xxxx.loca.lt 또는 http://localhost:3002)" />
+  <button class="text-btn" onclick="checkAPI()">연결 확인</button>
+</div>
+
+<!-- 마이크 버튼 -->
+<div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+  <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎙️</button>
+  <div id="mic-label" style="font-size:22px;font-weight:700">버튼을 눌러 시작</div>
+  <div class="vol-wrap"><div class="vol-bar" id="vol-bar"></div></div>
+</div>
+
+<!-- 결과 -->
+<div class="result-box" id="result-box" style="display:none">
+  <h3>인식 결과</h3>
+  <div class="transcript" id="transcript"></div>
+  <div class="corrected" id="corrected"></div>
+  <div class="intent-row">
+    <span class="intent-icon" id="intent-icon"></span>
+    <span class="intent-label" id="intent-label"></span>
+  </div>
+  <div id="location-box" style="display:none" class="location-box">
+    <div class="location-label">📍 봉안함 위치</div>
+    <div class="location-val" id="location-val"></div>
+  </div>
+  <div class="response-text" id="response-text"></div>
+  <audio id="tts-audio" controls></audio>
+</div>
+
+<!-- 로그 -->
+<div class="log-box" id="log-box"></div>
+
+<!-- 직원 호출 버튼 -->
+<button class="text-btn" onclick="staffCall()" style="background:rgba(230,81,0,0.3);border-color:#e65100">
+  👤 직원 호출 테스트
+</button>
+
+<script>
+// ─── 수정된 부분: 변수 선언 추가 ──────────────────────────────────────────
+let isRecording = false;  
+// ─── 설정 ───────────────────────────────────────────────────────────────────
+// API URL: 같은 서버 제공 시 상대경로, 외부 접근 시 절대 URL
+let API_BASE = window.location.origin.includes('localhost')
+  ? 'http://localhost:3002'
+  : window.location.origin;  // localtunnel 등으로 같은 오리진에서 서빙 시
+
+document.getElementById('api-url').value = API_BASE;
+
+// ─── 초기화 ─────────────────────────────────────────────────────────────────
+let mediaRecorder = null;
+let audioChunks   = [];
+let analyserCtx   = null;
+let silenceTimer  = null;
+let maxRecordTimer = null;
+let recordStartedAt = 0;
+
+const SILENCE_STOP_MS = 4000;   // 무음 4초 후 종료
+const MAX_RECORD_MS   = 20000;  // 최대 녹음 20초
+const MIN_RECORD_MS   = 1200;   // 최소 녹음 1.2초
+
+async function init() {
+  // HTTPS 확인
+  const isSecure = location.protocol === 'https:' || location.hostname === 'localhost';
+  setBadge('badge-https', isSecure, isSecure ? '🔒 HTTPS OK' : '⚠️ HTTP (마이크 제한)');
+
+  // 마이크 권한 확인
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach(t => t.stop());
+    setBadge('badge-mic', true, '🎙️ 마이크 허용됨');
+    log('마이크 권한 확인', 'ok');
+  } catch (e) {
+    setBadge('badge-mic', false, '❌ 마이크 차단됨');
+    log('마이크 권한 없음: ' + e.message, 'err');
+  }
+
+  // API 연결 확인
+  await checkAPI();
+}
+
+// localtunnel 경고 우회 헤더
+const LT_HEADERS = { 'bypass-tunnel-reminder': '1' };
+
+async function checkAPI() {
+  API_BASE = document.getElementById('api-url').value.trim().replace(/\/$/, '');
+  try {
+    const r = await fetch(API_BASE + '/api/health', {
+      headers: LT_HEADERS,
+      signal: AbortSignal.timeout(5000)
+    });
+    const d = await r.json();
+    setBadge('badge-api', true, '🔌 API 연결됨 (포트 ' + d.port + ')');
+    log('API 서버 정상: ' + API_BASE, 'ok');
+  } catch (e) {
+    setBadge('badge-api', false, '❌ API 서버 미연결');
+    log('API 연결 실패: ' + e.message, 'err');
+  }
+}
+
+// ─── 마이크 토글 ─────────────────────────────────────────────────────────────
+async function toggleMic() {
+  if (isRecording) { stopRecording(); return; }
+  await startRecording();
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    isRecording = true;
+    setMicState('listening');
+    log('🎙️ 녹음 시작');
+
+    // 음량 시각화
+    const ctx = new AudioContext();
+    const src = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    analyserCtx = { ctx, analyser };
+    animateVolume(analyser);
+
+    // 무음 감지
+    startSilenceDetect(analyser, () => stopRecording('silence'));
+
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus'
+      : MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : '';
+
+    mediaRecorder = mimeType
+      ? new MediaRecorder(stream, {
+          mimeType,
+          audioBitsPerSecond: 128000,
+        })
+      : new MediaRecorder(stream);
+
+    log(`🎙️ 녹음 MIME: ${mediaRecorder.mimeType || mimeType || 'browser default'}`, 'info');
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+
+      if (analyserCtx) {
+        analyserCtx.ctx.close();
+        analyserCtx = null;
+      }
+
+      clearSilenceTimer();
+
+      clearTimeout(maxRecordTimer);
+      maxRecordTimer = null;
+
+      const recordedMs = Date.now() - recordStartedAt;
+      if (recordedMs < MIN_RECORD_MS) {
+        log('⚠️ 녹음 시간이 너무 짧습니다. 다시 말씀해 주세요.', 'warn');
+        setMicState('idle');
+        return;
+      }
+
+      setMicState('processing');
+      await sendToAPI();
+    };
+    mediaRecorder.start(100);
+
+    recordStartedAt = Date.now();
+
+    clearTimeout(maxRecordTimer);
+    maxRecordTimer = setTimeout(() => {
+      stopRecording('max_time');
+    }, MAX_RECORD_MS);
+  } catch (e) {
+    log('마이크 오류: ' + e.message, 'err');
+    setMicState('idle');
+    isRecording = false;
+  }
+}
+
+function stopRecording(reason = 'manual') {
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    clearTimeout(maxRecordTimer);
+    maxRecordTimer = null;
+
+    clearSilenceTimer();
+
+    log(`🛑 녹음 종료: ${reason}`, 'info');
+
+    mediaRecorder.stop();
+    isRecording = false;
+  }
+}
+
+// ─── API 전송 ─────────────────────────────────────────────────────────────────
+async function sendToAPI() {
+  const blobType = mediaRecorder?.mimeType || 'audio/webm';
+  const blob = new Blob(audioChunks, { type: blobType });
+  log(`📤 전송 중... (${(blob.size/1024).toFixed(1)} KB)`, 'info');
+
+  const previewUrl = URL.createObjectURL(blob);
+  log(`🔊 녹음 미리듣기: ${previewUrl}`, 'info');
+
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.src = previewUrl;
+  audio.style.display = 'block';
+  audio.style.margin = '12px 0';
+
+  const logBox = document.getElementById('log') || document.body;
+  logBox.appendChild(audio);
+
+  const form = new FormData();
+  form.append('audio', blob, 'recording.webm');
+
+  try {
+    const r = await fetch(API_BASE + '/api/stt', { method: 'POST', body: form, headers: LT_HEADERS });
+    const data = await r.json();
+    if (data.success) {
+      showResult(data);
+      log('✅ 처리 완료: ' + data.nlp?.intent, 'ok');
+    } else {
+      log('❌ 처리 실패: ' + data.error, 'err');
+    }
+  } catch (e) {
+    log('❌ 전송 오류: ' + e.message, 'err');
+  }
+  setMicState('idle');
+}
+
+// ─── 결과 표시 ────────────────────────────────────────────────────────────────
+const INTENT_ICON = {
+  location_query: '📍', anniversary: '📅', reservation: '📋',
+  facility_info: '🏢', staff_call: '👤', greeting: '👋', unknown: '❓'
+};
+const INTENT_NAME = {
+  location_query: '위치 문의', anniversary: '기일 조회', reservation: '예약',
+  facility_info: '시설 안내', staff_call: '직원 호출', greeting: '인사', unknown: '기타'
+};
+
+function showResult(data) {
+  const { stt, nlp, db, tts } = data;
+  document.getElementById('result-box').style.display = 'block';
+  document.getElementById('transcript').textContent = '"' + (stt?.raw_text || '') + '"';
+  if (stt?.corrected_text !== stt?.raw_text) {
+    document.getElementById('corrected').textContent = '→ 교정: "' + stt?.corrected_text + '"';
+  }
+  document.getElementById('intent-icon').textContent  = INTENT_ICON[nlp?.intent] || '❓';
+  document.getElementById('intent-label').textContent = (INTENT_NAME[nlp?.intent] || nlp?.intent) + ' (' + Math.round((nlp?.confidence||0)*100) + '%)';
+  document.getElementById('response-text').textContent = tts?.text || '';
+
+  if (db?.vars?.location) {
+    document.getElementById('location-box').style.display = 'block';
+    document.getElementById('location-val').textContent = db.vars.location;
+  } else {
+    document.getElementById('location-box').style.display = 'none';
+  }
+
+  if (tts?.audio_url) {
+    const audioEl = document.getElementById('tts-audio');
+    audioEl.src = API_BASE + tts.audio_url;
+    audioEl.style.display = 'block';
+    audioEl.play().catch(() => {});
+  }
+}
+
+// ─── 직원 호출 ────────────────────────────────────────────────────────────────
+async function staffCall() {
+  try {
+    const r = await fetch(API_BASE + '/api/staff-call', { method: 'POST', headers: LT_HEADERS });
+    const d = await r.json();
+    log('🔔 직원 호출: ' + d.message, 'ok');
+  } catch (e) {
+    log('직원 호출 실패: ' + e.message, 'err');
+  }
+}
+
+// ─── 유틸 ────────────────────────────────────────────────────────────────────
+function setMicState(state) {
+  const btn = document.getElementById('mic-btn');
+  const lbl = document.getElementById('mic-label');
+  btn.className = 'mic-btn ' + (state !== 'idle' ? state : '');
+  btn.textContent = state === 'idle' ? '🎙️' : state === 'listening' ? '🔴' : '⏳';
+  lbl.textContent = { idle: '버튼을 눌러 시작', listening: '듣고 있어요... (다시 눌러 종료)', processing: '처리 중...' }[state];
+  document.getElementById('vol-bar').style.width = '0%';
+}
+
+function animateVolume(analyser) {
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  function tick() {
+    if (!isRecording) return;
+    analyser.getByteFrequencyData(data);
+    const avg = data.reduce((a,b)=>a+b,0)/data.length;
+    console.log('mic avg=', avg);
+    document.getElementById('vol-bar').style.width = Math.min(avg*2, 100) + '%';
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function startSilenceDetect(analyser, onSilence) {
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  function check() {
+    if (!isRecording) return;
+    analyser.getByteFrequencyData(data);
+    const avg = data.reduce((a,b)=>a+b,0)/data.length;
+    console.log('mic avg=', avg);
+    if (avg < 5) {
+      if (!silenceTimer) silenceTimer = setTimeout(onSilence, SILENCE_STOP_MS);
+    } else {
+      clearSilenceTimer();
+    }
+    if (isRecording) requestAnimationFrame(check);
+  }
+  requestAnimationFrame(check);
+}
+
+function clearSilenceTimer() {
+  if (silenceTimer) { clearTimeout(silenceTimer); silenceTimer = null; }
+}
+
+function setBadge(id, ok, text) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'badge ' + (ok ? 'ok' : 'fail');
+}
+
+function log(msg, type='info') {
+  const box = document.getElementById('log-box');
+  const ts  = new Date().toLocaleTimeString('ko-KR');
+  const div = document.createElement('div');
+  div.className = 'log-line log-' + type;
+  div.textContent = `[${ts}] ${msg}`;
+  box.insertBefore(div, box.firstChild);
+}
+
+init();
+</script>
+</body>
+</html>

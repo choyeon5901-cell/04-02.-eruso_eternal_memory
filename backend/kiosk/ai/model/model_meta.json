@@ -1,0 +1,47 @@
+{
+  "intents": [
+    "location_query",
+    "anniversary",
+    "facility_info",
+    "staff_call",
+    "unknown"
+  ],
+  "auto_threshold": 0.88,
+  "margin_threshold": 0.12,
+  "report": {
+    "intent_report": {
+      "anniversary": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 27.0
+      },
+      "location_query": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 30.0
+      },
+      "unknown": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 7493.0
+      },
+      "accuracy": 1.0,
+      "macro avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 7550.0
+      },
+      "weighted avg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 7550.0
+      }
+    },
+    "ranker_auc": 0.9997856727324685
+  }
+}

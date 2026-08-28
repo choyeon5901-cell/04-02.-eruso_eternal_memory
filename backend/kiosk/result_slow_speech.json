@@ -1,0 +1,39 @@
+{
+  "success": true,
+  "timestamp": "2026-05-23T11:22:19.833Z",
+  "input": "./test_slow_speech.mp3",
+  "model_used": "elevenlabs_scribe_v2",
+  "language": "kor",
+  "confidence": {
+    "score": 1,
+    "label": "높음"
+  },
+  "original_text": "어무이, 아바이 봉완함이 어데 있는교? 인자 좀 알려줘요.",
+  "corrected_text": "어머니, 아버지 봉완함이 어디에 있는교? 좀 알려줘요.",
+  "segments": "0.16-0.96: 어무이,\n1.88-4.94: 아바이 봉완함이 어데 있는교?\n5.86-7.08: 인자 좀 알려줘요.",
+  "words": "0.16-0.96: 어무이,\n1.88-2.38: 아바이\n2.56-3.78: 봉완함이\n3.96-4.10: 어데\n4.26-4.94: 있는교?\n5.86-6.12: 인자\n6.18-6.28: 좀\n6.42-7.08: 알려줘요.",
+  "corrections_applied": [
+    {
+      "type": "방언교정",
+      "from": "아바이",
+      "to": "아버지"
+    },
+    {
+      "type": "방언교정",
+      "from": "어무이",
+      "to": "어머니"
+    },
+    {
+      "type": "방언교정",
+      "from": "어데",
+      "to": "어디에"
+    },
+    {
+      "type": "방언교정",
+      "from": "인자",
+      "to": "이제"
+    }
+  ],
+  "corrections_count": 4,
+  "filler_removed": true
+}

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 — Round 6 (큰 사진 · 선 최소화)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070707;
+      --gold: #c4a35a;
+      --white: #f3eee3;
+      --hanji: #ebe4d4;
+      --indigo: #1a2744;
+      --mute: rgba(243,238,227,0.55);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      padding: 36px 20px 90px;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    .ey {
+      font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 12px; font-weight: 500;
+    }
+    h1 {
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(26px, 3.8vw, 36px);
+      font-weight: 600; line-height: 1.35; margin-bottom: 10px;
+    }
+    .lead {
+      max-width: 64ch; font-size: 14px; font-weight: 300;
+      line-height: 1.7; color: var(--mute); margin-bottom: 10px;
+    }
+    .fix-note {
+      font-size: 13px; color: var(--gold); margin-bottom: 28px; line-height: 1.55;
+    }
+
+    .row {
+      display: flex; flex-wrap: wrap; gap: 28px; justify-content: center;
+    }
+    .col { width: 310px; }
+    .meta h2 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 20px; font-weight: 600; margin-bottom: 4px;
+    }
+    .meta p {
+      font-size: 12.5px; font-weight: 300; line-height: 1.55;
+      color: var(--mute); min-height: 40px; margin-bottom: 12px;
+    }
+
+    .phone {
+      width: 310px; height: 660px; border-radius: 34px; padding: 8px;
+      background: #1a1a1a;
+      box-shadow: 0 32px 70px rgba(0,0,0,0.55);
+    }
+    .inner {
+      width: 100%; height: 100%; border-radius: 26px;
+      overflow: hidden; position: relative; background: #000;
+    }
+    .notch {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      width: 84px; height: 22px; background: #000; border-radius: 12px; z-index: 40;
+    }
+    .clock {
+      position: absolute; top: 12px; left: 16px; right: 16px; z-index: 35;
+      display: flex; justify-content: space-between;
+      font-size: 10px; color: rgba(255,255,255,0.85);
+    }
+    .dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 20;
+      height: 54px; display: flex; align-items: center; justify-content: space-around;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.92));
+      font-size: 9px; letter-spacing: 0.06em; color: rgba(255,255,255,0.35);
+    }
+    .dock .on { color: var(--gold); }
+
+    .hint {
+      text-align: center; margin-top: 10px;
+      font-size: 11px; color: rgba(196,163,90,0.85);
+    }
+
+    .photo {
+      cursor: zoom-in;
+      transition: transform .35s ease, box-shadow .35s ease;
+    }
+    .photo:active { transform: scale(0.98); }
+
+    /* ——— 영정: 큰 사진, 테두리 최소화 ——— */
+    .g {
+      height: 100%;
+      background: #0a0a0a;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 48px 0 58px;
+    }
+    .g-brand {
+      align-self: stretch;
+      padding: 0 22px;
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px; letter-spacing: 0.2em;
+      margin-bottom: 14px;
+      display: flex; justify-content: space-between;
+    }
+    .g-ribbon {
+      width: 40px; height: 40px; margin-bottom: 14px; position: relative;
+    }
+    .g-ribbon::before, .g-ribbon::after {
+      content: ""; position: absolute; top: 6px; width: 20px; height: 20px;
+      background: #111; border: 1px solid var(--gold); transform: rotate(45deg);
+    }
+    .g-ribbon::before { left: 0; }
+    .g-ribbon::after { right: 0; }
+    .g-photo {
+      width: 210px; height: 268px;
+      background:
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=85") center 12%/cover;
+      filter: grayscale(1) contrast(1.05);
+      box-shadow: 0 18px 48px rgba(0,0,0,0.55);
+      /* 얇은 금선 한 겹만 — 박스 느낌 최소화 */
+      outline: 1.5px solid rgba(196,163,90,0.75);
+      outline-offset: 3px;
+      margin-bottom: 18px;
+    }
+    .g-name {
+      font-family: "Noto Serif KR", serif;
+      font-size: 26px; font-weight: 700; letter-spacing: 0.2em;
+      margin-bottom: 6px;
+    }
+    .g-name .go { color: var(--gold); font-size: 15px; margin-right: 4px; }
+    .g-dates {
+      font-size: 11px; letter-spacing: 0.16em; color: var(--mute);
+      margin-bottom: 10px; font-weight: 300;
+    }
+    .g-msg {
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px; color: rgba(243,238,227,0.72); letter-spacing: 0.06em;
+    }
+
+    /* ——— 부고: 카드 박스선 제거, 사진 크게 ——— */
+    .h {
+      height: 100%;
+      background: #0a0a0a;
+      padding: 48px 0 58px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .h-brand {
+      align-self: stretch; padding: 0 22px;
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px; letter-spacing: 0.18em; margin-bottom: 10px;
+    }
+    .h-badge {
+      font-family: "Noto Serif KR", serif;
+      font-size: 16px; letter-spacing: 0.4em; color: var(--gold);
+      margin-bottom: 14px; font-weight: 600;
+    }
+    .h-photo {
+      width: 100%;
+      height: 320px;
+      background:
+        linear-gradient(180deg, transparent 55%, rgba(10,10,10,0.85) 100%),
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=900&q=85") center 18%/cover;
+      filter: grayscale(1);
+      margin-bottom: 16px;
+    }
+    .h-name {
+      font-family: "Noto Serif KR", serif;
+      font-size: 24px; font-weight: 700; letter-spacing: 0.18em;
+      margin-bottom: 8px;
+    }
+    .h-body {
+      font-family: "Noto Serif KR", serif;
+      font-size: 12.5px; line-height: 1.85; text-align: center;
+      color: rgba(243,238,227,0.72); padding: 0 28px;
+    }
+    .h-meta {
+      margin-top: auto; padding-top: 14px;
+      font-size: 10px; color: var(--mute); text-align: center;
+      font-weight: 300; line-height: 1.6;
+    }
+
+    /* ——— 빈소: 병풍 박스선 제거, 영정 크게 ——— */
+    .i {
+      height: 100%; position: relative; background: #050505;
+    }
+    .i-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(5,5,5,0.35) 0%, rgba(5,5,5,0.55) 45%, rgba(5,5,5,0.95) 100%),
+        url("https://images.unsplash.com/photo-1508610048659-a06b669e3321?auto=format&fit=crop&w=900&q=80") center/cover;
+      filter: brightness(0.5) saturate(0.45);
+    }
+    .i-top {
+      position: relative; z-index: 3;
+      padding: 48px 22px 0;
+      font-family: "Noto Serif KR", serif;
+      font-size: 13px; letter-spacing: 0.2em;
+    }
+    .i-photo {
+      position: absolute; left: 50%; top: 16%; transform: translateX(-50%);
+      width: 200px; height: 255px; z-index: 3;
+      background:
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=85") center 12%/cover;
+      filter: grayscale(1);
+      outline: 1.5px solid rgba(196,163,90,0.8);
+      outline-offset: 4px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .i-copy {
+      position: absolute; left: 22px; right: 22px; bottom: 72px; z-index: 3;
+      text-align: center;
+    }
+    .i-copy .nm {
+      font-family: "Noto Serif KR", serif;
+      font-size: 26px; font-weight: 700; letter-spacing: 0.16em; margin-bottom: 6px;
+    }
+    .i-copy .sub { font-size: 12px; color: var(--mute); }
+
+    /* ——— 한식: 큰 사진 + 세로쓰기, 격자선 약하게 ——— */
+    .k {
+      height: 100%; position: relative;
+      background: var(--indigo);
+    }
+    .k-hanji {
+      position: absolute; inset: 44px 16px 68px;
+      background: var(--hanji);
+      background-image:
+        radial-gradient(ellipse at 30% 20%, rgba(0,0,0,0.03), transparent 50%),
+        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.012) 3px, rgba(0,0,0,0.012) 4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+    }
+    .k-top {
+      position: relative; z-index: 3;
+      padding: 48px 22px 0;
+      font-family: "Noto Serif KR", serif;
+      font-size: 12px; letter-spacing: 0.22em;
+      color: rgba(243,238,227,0.8);
+    }
+    .k-stage {
+      position: absolute; inset: 70px 24px 100px; z-index: 3;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+    }
+    .k-vert {
+      writing-mode: vertical-rl;
+      font-family: "Noto Serif KR", serif;
+      font-size: 22px; font-weight: 700;
+      letter-spacing: 0.32em; color: #1a1510;
+    }
+    .k-vert .go { color: #8a3030; font-size: 13px; }
+    .k-photo {
+      width: 168px; height: 220px;
+      background:
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=700&q=85") center 12%/cover;
+      filter: grayscale(1) sepia(0.12);
+      box-shadow: 6px 10px 28px rgba(0,0,0,0.22);
+    }
+    .k-side {
+      writing-mode: vertical-rl;
+      font-family: "Noto Serif KR", serif;
+      font-size: 11px; letter-spacing: 0.28em;
+      color: rgba(26,21,16,0.5);
+    }
+    .k-foot {
+      position: absolute; left: 24px; right: 24px; bottom: 72px; z-index: 3;
+      text-align: center;
+      font-family: "Noto Serif KR", serif;
+      font-size: 12px; color: rgba(243,238,227,0.65); letter-spacing: 0.08em;
+    }
+
+    /* Lightbox */
+    .lb {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,0.92);
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+      animation: fadeIn .2s ease;
+    }
+    .lb.open { display: flex; }
+    .lb img {
+      max-width: min(92vw, 520px);
+      max-height: 88vh;
+      object-fit: contain;
+      filter: grayscale(1) contrast(1.05);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+      outline: 1px solid rgba(196,163,90,0.45);
+      outline-offset: 8px;
+      animation: zoomIn .28s ease;
+    }
+    .lb-cap {
+      position: absolute; bottom: 28px; left: 0; right: 0;
+      text-align: center;
+      font-family: "Noto Serif KR", serif;
+      font-size: 15px; letter-spacing: 0.16em;
+      color: rgba(243,238,227,0.8);
+    }
+    .lb-x {
+      position: absolute; top: 20px; right: 24px;
+      font-size: 13px; letter-spacing: 0.12em; color: var(--gold);
+      background: none; border: none; cursor: pointer;
+      font-family: "Noto Sans KR", sans-serif;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .foot {
+      max-width: 720px; margin: 36px auto 0;
+      font-size: 13px; font-weight: 300; line-height: 1.7; color: var(--mute);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="ey">Eruso · Round 6 · Larger photo · Fewer lines</div>
+    <h1>사진은 크게, 선은 줄이고.<br/>탭하면 더 크게.</h1>
+    <p class="lead">
+      이중 금테·코너 박스·병풍 칸선은 뺐습니다. 영정은 화면을 채우도록 키웠고,
+      사진을 누르면 전체 화면으로 확대됩니다.
+    </p>
+    <p class="fix-note">각 폰 안의 사진을 클릭해 보세요 · 바깥을 누르면 닫힙니다</p>
+
+    <div class="row">
+      <article class="col">
+        <div class="meta">
+          <h2>영정</h2>
+          <p>액자 박스 대신 얇은 금 outline 한 겹. 사진 면적 ↑</p>
+        </div>
+        <div class="phone"><div class="inner">
+          <div class="notch"></div>
+          <div class="clock"><span>9:41</span><span>●●</span></div>
+          <div class="g">
+            <div class="g-brand"><span>이루소</span><span style="opacity:.45">☰</span></div>
+            <div class="g-ribbon"></div>
+            <div class="g-photo photo"
+              data-src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=90"
+              data-cap="故 김영숙"
+              role="button" tabindex="0" aria-label="영정 사진 확대"></div>
+            <div class="g-name"><span class="go">故</span>김영숙</div>
+            <div class="g-dates">1942. 3. 12 — 2024. 11. 8</div>
+            <div class="g-msg">삼가 고인의 명복을 빕니다</div>
+          </div>
+          <div class="dock"><span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span></div>
+        </div></div>
+        <div class="hint">사진 탭 → 확대</div>
+      </article>
+
+      <article class="col">
+        <div class="meta">
+          <h2>부고장</h2>
+          <p>카드 테두리·코너선 제거. 상단 풀폭 영정.</p>
+        </div>
+        <div class="phone"><div class="inner">
+          <div class="notch"></div>
+          <div class="clock"><span>9:41</span><span>●●</span></div>
+          <div class="h">
+            <div class="h-brand">이루소</div>
+            <div class="h-badge">訃告</div>
+            <div class="h-photo photo"
+              data-src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=90"
+              data-cap="故 김영숙"
+              role="button" tabindex="0" aria-label="부고 사진 확대"></div>
+            <div class="h-name">故 김영숙</div>
+            <div class="h-body">평생을 가족과 이웃을 위해<br/>따뜻한 정을 나누셨습니다.</div>
+            <div class="h-meta">상주 김○○ 외 유족 일동</div>
+          </div>
+          <div class="dock"><span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span></div>
+        </div></div>
+        <div class="hint">사진 탭 → 확대</div>
+      </article>
+
+      <article class="col">
+        <div class="meta">
+          <h2>빈소</h2>
+          <p>병풍 칸 박스 제거. 영정만 크게.</p>
+        </div>
+        <div class="phone"><div class="inner">
+          <div class="notch"></div>
+          <div class="clock"><span>9:41</span><span>●●</span></div>
+          <div class="i">
+            <div class="i-bg"></div>
+            <div class="i-top">이루소</div>
+            <div class="i-photo photo"
+              data-src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=90"
+              data-cap="故 김영숙"
+              role="button" tabindex="0" aria-label="빈소 영정 확대"></div>
+            <div class="i-copy">
+              <div class="nm">故 김영숙</div>
+              <div class="sub">삼가 고인의 명복을 빕니다</div>
+            </div>
+          </div>
+          <div class="dock"><span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span></div>
+        </div></div>
+        <div class="hint">사진 탭 → 확대</div>
+      </article>
+
+      <article class="col">
+        <div class="meta">
+          <h2>한식</h2>
+          <p>창호 격자선 제거. 한지 위 큰 영정 + 세로 성함.</p>
+        </div>
+        <div class="phone"><div class="inner">
+          <div class="notch"></div>
+          <div class="clock"><span>9:41</span><span>●●</span></div>
+          <div class="k">
+            <div class="k-hanji"></div>
+            <div class="k-top">이루소</div>
+            <div class="k-stage">
+              <div class="k-vert"><span class="go">故</span>김영숙</div>
+              <div class="k-photo photo"
+                data-src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=90"
+                data-cap="故 김영숙"
+                role="button" tabindex="0" aria-label="한식 영정 확대"></div>
+              <div class="k-side">영원한기억</div>
+            </div>
+            <div class="k-foot">삼가 고인의 명복을 빕니다</div>
+          </div>
+          <div class="dock"><span class="on">홈</span><span>앨범</span><span>커뮤니티</span><span>내정보</span></div>
+        </div></div>
+        <div class="hint">사진 탭 → 확대</div>
+      </article>
+    </div>
+
+    <p class="foot">
+      구현 시: 홈 영정 탭 → 풀스크린 뷰어(핀치 줌 가능) · 닫기/뒤로.<br/>
+      템플릿 4종은 그대로 선택형으로 유지합니다.
+    </p>
+  </div>
+
+  <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="영정 확대">
+    <button class="lb-x" type="button" id="lbClose">닫기</button>
+    <img id="lbImg" alt="영정 확대" />
+    <div class="lb-cap" id="lbCap"></div>
+  </div>
+
+  <script>
+    const lb = document.getElementById("lb");
+    const lbImg = document.getElementById("lbImg");
+    const lbCap = document.getElementById("lbCap");
+
+    function openLb(src, cap) {
+      lbImg.src = src;
+      lbCap.textContent = cap || "";
+      lb.classList.add("open");
+    }
+    function closeLb() {
+      lb.classList.remove("open");
+      lbImg.removeAttribute("src");
+    }
+
+    document.querySelectorAll(".photo").forEach((el) => {
+      const go = () => openLb(el.dataset.src, el.dataset.cap);
+      el.addEventListener("click", (e) => { e.stopPropagation(); go(); });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); }
+      });
+    });
+
+    lb.addEventListener("click", closeLb);
+    document.getElementById("lbClose").addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeLb();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lb.classList.contains("open")) closeLb();
+    });
+  </script>
+</body>
+</html>

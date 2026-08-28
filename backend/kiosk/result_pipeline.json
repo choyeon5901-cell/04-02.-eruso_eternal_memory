@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "timestamp": "2026-05-23T11:30:55.527Z",
+  "audio_input": "./test_slow_speech.mp3",
+  "stt": {
+    "text": "어무이, 아바이 봉안함이 어데 있는교? 인자 좀 알려줘요.",
+    "model": "elevenlabs_scribe_v2"
+  },
+  "nlp": {
+    "intent": "location_query",
+    "intent_label": "위치 문의",
+    "emoji": "📍",
+    "confidence": 1,
+    "matched_keywords": [
+      "어데",
+      "봉안함",
+      "있는교",
+      "알려줘"
+    ],
+    "method": "keyword"
+  },
+  "response": {
+    "template": "{name}님의 봉안함은 {location}에 있습니다.",
+    "message": "{name}님의 봉안함은 {location}에 있습니다."
+  }
+}

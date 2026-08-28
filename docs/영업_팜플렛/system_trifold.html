@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 업무시스템 기능 팜플렛 — 3단 접지</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-900: #1F3556;
+      --navy-800: #243F66;
+      --navy-700: #304D73;
+      --gold-600: #C7A65B;
+      --cream-50: #FAF8F5;
+      --cream-100: #F5F1E8;
+      --ink-900: #1F2937;
+      --ink-500: #6B7280;
+      --ink-400: #9CA3AF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      background: #e8ebe8;
+      color: var(--ink-900);
+      padding: 24px;
+    }
+    .toolbar {
+      max-width: 320mm;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toolbar h1 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 18px;
+      color: var(--navy-900);
+      font-weight: 600;
+    }
+    .toolbar p { font-size: 13px; color: var(--ink-500); }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--navy-700);
+      background: var(--navy-900);
+      color: var(--cream-50);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.ghost { background: transparent; color: var(--navy-900); }
+    .sheet-label {
+      max-width: 297mm;
+      margin: 28px auto 10px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--ink-400);
+    }
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      margin: 0 auto 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--cream-50);
+      box-shadow: 0 12px 40px rgba(31, 53, 86, 0.18);
+      overflow: hidden;
+    }
+    .panel {
+      position: relative;
+      padding: 12mm 9mm;
+      border-right: 1px dashed rgba(31, 53, 86, 0.12);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .panel:last-child { border-right: none; }
+    .brand {
+      font-family: "Cormorant Garamond", "Noto Serif KR", serif;
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cream-50);
+      line-height: 1;
+    }
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-600);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .headline {
+      font-family: "Noto Serif KR", serif;
+      font-size: 19px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--navy-900);
+      margin-bottom: 10px;
+    }
+    .headline.light { color: var(--cream-50); font-size: 22px; }
+    .headline.sm { font-size: 16px; }
+    .sub {
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--ink-500);
+      font-weight: 300;
+    }
+    .sub.light { color: rgba(250, 248, 245, 0.85); }
+    .body {
+      font-size: 11.5px;
+      line-height: 1.75;
+      color: var(--ink-900);
+      font-weight: 300;
+    }
+    .divider {
+      width: 32px;
+      height: 1px;
+      background: var(--gold-600);
+      margin: 10px 0;
+    }
+    .channel-grid {
+      display: grid;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .channel-row {
+      display: grid;
+      grid-template-columns: 28% 1fr;
+      gap: 6px;
+      font-size: 10.5px;
+      line-height: 1.45;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(31, 53, 86, 0.06);
+    }
+    .channel-row b { color: var(--navy-900); font-weight: 500; }
+    .channel-row span { color: var(--ink-500); font-weight: 300; }
+    .process-flow {
+      font-size: 9.5px;
+      letter-spacing: 0.02em;
+      color: var(--navy-700);
+      background: rgba(31, 53, 86, 0.06);
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .steps { display: grid; gap: 7px; }
+    .step {
+      padding-left: 10px;
+      border-left: 2px solid var(--gold-600);
+    }
+    .step b {
+      display: block;
+      font-size: 11px;
+      color: var(--navy-900);
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+    .step p {
+      font-size: 10px;
+      color: var(--ink-500);
+      line-height: 1.45;
+      font-weight: 300;
+    }
+    .feature li {
+      list-style: none;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--ink-500);
+      margin-bottom: 5px;
+      padding-left: 10px;
+      position: relative;
+    }
+    .feature li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold-600);
+    }
+    .feature strong { color: var(--navy-900); font-weight: 500; }
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5px;
+      margin-top: 6px;
+    }
+    .mini-table th,
+    .mini-table td {
+      border: 1px solid rgba(31, 53, 86, 0.1);
+      padding: 4px 5px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .mini-table th {
+      background: rgba(31, 53, 86, 0.06);
+      color: var(--navy-900);
+      font-weight: 500;
+    }
+    .mini-table td { color: var(--ink-500); font-weight: 300; }
+    .pricing { display: grid; gap: 5px; margin-top: 6px; }
+    .price-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      border-bottom: 1px dotted rgba(31, 53, 86, 0.12);
+      padding-bottom: 4px;
+    }
+    .price-item b { color: var(--navy-900); font-weight: 500; }
+    .price-item span { color: var(--ink-500); text-align: right; }
+    .cover {
+      background:
+        linear-gradient(165deg, rgba(31,53,86,0.55) 0%, rgba(31,53,86,0.88) 100%),
+        url("../../frontend/public/assets/elegant-white-flower-bathed-soft-natural-light.jpg") center/cover;
+      color: var(--cream-50);
+      justify-content: flex-end;
+      padding-bottom: 16mm;
+    }
+    .back {
+      background: var(--navy-900);
+      color: var(--cream-50);
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .qr-box {
+      width: 34mm;
+      height: 34mm;
+      background: var(--cream-50);
+      border-radius: 4px;
+      border: 1px solid var(--gold-600);
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      color: var(--ink-400);
+      padding: 2mm;
+    }
+    .qr-box img { width: 100%; height: 100%; object-fit: contain; }
+    .qr-caption { font-size: 9px; color: rgba(250,248,245,0.72); letter-spacing: 0.06em; }
+    .cta { font-family: "Noto Serif KR", serif; font-size: 17px; }
+    .contact { font-size: 10px; line-height: 1.75; color: rgba(250,248,245,0.75); }
+    .contact .gold { color: var(--gold-600); }
+    .fold-hint {
+      position: absolute;
+      top: 4mm;
+      right: 4mm;
+      font-size: 8px;
+      color: rgba(31,53,86,0.25);
+    }
+    .cover .fold-hint, .back .fold-hint { color: rgba(250,248,245,0.25); }
+    .tag-soon {
+      font-size: 8px;
+      color: var(--gold-600);
+      border: 1px solid rgba(199,166,91,0.5);
+      padding: 0 4px;
+      border-radius: 3px;
+      margin-left: 3px;
+      vertical-align: middle;
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .toolbar, .sheet-label { display: none !important; }
+      .sheet { box-shadow: none; page-break-after: always; margin: 0; }
+      .panel { border-right: none; }
+      @page { size: A4 landscape; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <h1>이루소 업무시스템 기능 · 3단 접지</h1>
+      <p>A4 가로 · 매트 코팅 · 2026-08-02 · QR 이미지: qr_eruso.png</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn ghost" type="button" onclick="window.print()">인쇄 / PDF</button>
+      <a class="btn ghost" href="../사업제안서/proposal_print.html">사업제안서 인쇄본</a>
+      <a class="btn" href="../사업제안서/proposal_slides.html">발표 슬라이드</a>
+    </div>
+  </div>
+
+  <div class="sheet-label">겉면 — 왼쪽: 날개 / 가운데: 뒷표지 / 오른쪽: 앞표지</div>
+  <section class="sheet" aria-label="겉면">
+    <article class="panel">
+      <span class="fold-hint">날개</span>
+      <p class="eyebrow">Platform</p>
+      <h2 class="headline sm">7개 채널<br />하나의 추모</h2>
+      <div class="divider"></div>
+      <p class="body">
+        홈페이지 · 웹 · 앱<br />
+        관리시스템 · 온라인 제사당
+      </p>
+      <p class="body" style="margin-top:auto;padding-top:12px;font-size:10px;color:var(--ink-400);">
+        통합 · AI · B2B CMS · 다채널
+      </p>
+    </article>
+
+    <article class="panel back">
+      <span class="fold-hint">뒷표지</span>
+      <p class="eyebrow">Contact</p>
+      <p class="cta">제휴·도입 문의</p>
+      <div class="qr-wrap">
+        <div class="qr-box">
+          <img src="qr_eruso.png" alt="QR www.eruso.co.kr" onerror="this.style.display='none';this.parentElement.textContent='QR';" />
+        </div>
+        <p class="qr-caption">www.eruso.co.kr</p>
+      </div>
+      <p class="contact">
+        <span class="gold">010-2960-8688</span><br />
+        dn5901@eruso.co.kr
+      </p>
+      <p class="contact" style="font-size:9px;margin-top:6px;">
+        (주)이루소 · 강동안 대표<br />
+        세종특별자치시 조치원읍 장안로 41<br />
+        세종창업빌 104호
+      </p>
+    </article>
+
+    <article class="panel cover">
+      <span class="fold-hint">앞표지</span>
+      <p class="brand">이루소</p>
+      <div class="divider" style="margin:14px 0 12px;"></div>
+      <h2 class="headline light">디지털 추모<br />통합 플랫폼</h2>
+      <p class="sub light" style="margin-top:10px;">
+        홈페이지 · 웹 · 앱 · 관리시스템<br />
+        온라인 제사당
+      </p>
+      <p class="sub light" style="margin-top:14px;font-size:11px;">
+        고인을 기억하는 모든 순간을<br />
+        하나의 업무 흐름으로 연결합니다.
+      </p>
+    </article>
+  </section>
+
+  <div class="sheet-label">안쪽 — 1단: 시스템 구성 / 2단: 업무 흐름 / 3단: 핵심 기능</div>
+  <section class="sheet" aria-label="안쪽">
+    <article class="panel">
+      <span class="fold-hint">1단</span>
+      <p class="eyebrow">System</p>
+      <h2 class="headline sm">7개 채널 구성</h2>
+      <div class="divider"></div>
+      <div class="channel-grid">
+        <div class="channel-row"><b>홈페이지</b><span>브랜드·상담 유입</span></div>
+        <div class="channel-row"><b>웹 사용자</b><span>추모관·부고·요금제</span></div>
+        <div class="channel-row"><b>웹 관리자</b><span>B2B CMS·정산</span></div>
+        <div class="channel-row"><b>사용자 앱</b><span>유족 모바일 APK</span></div>
+        <div class="channel-row"><b>관리자 앱</b><span>웹 우선<span class="tag-soon">APK검토</span></span></div>
+        <div class="channel-row"><b>제사당 웹</b><span>일반·프리미엄·3D<span class="tag-soon">예정</span></span></div>
+        <div class="channel-row"><b>제사당 앱</b><span>모바일 제사 참여</span></div>
+      </div>
+      <p class="body" style="margin-top:auto;padding-top:10px;">
+        <strong style="color:var(--navy-900);">한 계정</strong>으로 추모관·부고·제사·방명록 연결
+      </p>
+    </article>
+
+    <article class="panel" style="background:var(--cream-100);">
+      <span class="fold-hint">2단</span>
+      <p class="eyebrow">Process</p>
+      <h2 class="headline sm">업무 흐름 7단계</h2>
+      <div class="divider"></div>
+      <p class="process-flow">운영 → 가입 → 고인등록 → 추모관 → 이용 → 개선 → 고도화</p>
+      <div class="steps">
+        <div class="step"><b>① 서비스 운영</b><p>대시보드 · 통계 · 보안 · 키오스크</p></div>
+        <div class="step"><b>② 회원가입</b><p>약관 · 소셜 · 4단계 요금제</p></div>
+        <div class="step"><b>③ 고인 등록</b><p>앱 원스텝 · 상담 승인 · 부고 연동</p></div>
+        <div class="step"><b>④ 추모관 운영</b><p>사진·영상·AI 복원·RAG 대화</p></div>
+        <div class="step"><b>⑤ 서비스 이용</b><p>조문 · 성심 제사당 · 장례·묘지 정보</p></div>
+        <div class="step"><b>⑥⑦ 개선·고도화</b><p>피드백 · 3D 제사당 · 전국 연동</p></div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <span class="fold-hint">3단</span>
+      <p class="eyebrow">Features</p>
+      <h2 class="headline sm">핵심 기능</h2>
+      <div class="divider"></div>
+      <p class="body" style="margin-bottom:6px;"><strong style="color:var(--navy-900);">추모관</strong></p>
+      <ul class="feature">
+        <li>영정·배경영상·BGM · 사진첩·일정</li>
+        <li>방명록(음성) · AI 복원·영상</li>
+      </ul>
+      <p class="body" style="margin:8px 0 4px;"><strong style="color:var(--navy-900);">온라인 제사당</strong></p>
+      <table class="mini-table">
+        <tr><th></th><th>일반</th><th>프리미엄</th></tr>
+        <tr><td>성심</td><td>실시간 제사</td><td>15단계·3D 소각</td></tr>
+        <tr><td>향우 3D</td><td colspan="2">몰입형 공간 <span class="tag-soon">예정</span></td></tr>
+      </table>
+      <p class="body" style="margin:8px 0 4px;"><strong style="color:var(--navy-900);">요금제</strong></p>
+      <div class="pricing">
+        <div class="price-item"><b>무료</b><span>추모관 1</span></div>
+        <div class="price-item"><b>기억의 보존</b><span>9,900원/년</span></div>
+        <div class="price-item"><b>기억의 공유</b><span>29,900원/년</span></div>
+        <div class="price-item"><b>기억의 영속</b><span>99,000원/3년</span></div>
+      </div>
+      <p class="body" style="margin-top:auto;font-size:10px;color:var(--navy-800);">
+        도입: 상담 → 데모 → 시범 운영
+      </p>
+    </article>
+  </section>
+</body>
+</html>

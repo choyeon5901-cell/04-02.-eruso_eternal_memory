@@ -1,0 +1,38 @@
+﻿# Dependencies
+node_modules/
+
+# Build outputs
+build/
+dist/
+
+# Environment
+.env.local
+.env.production.local
+.env.development.local
+
+# Local APK/AAB outputs (do not commit)
+*.apk
+*.aab
+*.idsig
+eruso-memorial-*.apk
+eruso-memorial-*.zip
+
+# Android build cache
+android/app/build/
+android/.gradle/
+
+# Docs (not needed in repo builds; keep locally)
+docs/design/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

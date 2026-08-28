@@ -1,0 +1,15 @@
+# EAS 업로드 용량 축소 (빌드 산출물·캐시 제외)
+android/app/build/
+android/build/
+android/.gradle/
+android/app/.cxx/
+ios/Pods/
+ios/build/
+*.apk
+*.aab
+*.jks
+.expo/
+coverage/
+**/*.map
+**/index.android.bundle
+**/index.android.bundle.map

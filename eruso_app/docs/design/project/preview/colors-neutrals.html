@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 28px; background: #F7F5F2; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .col h4 { font: 600 11px/1 var(--eruso-font-sans); letter-spacing: .14em; text-transform: uppercase; color:#6B7280; margin: 0 0 10px; }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .sw { aspect-ratio: 1 / 1.05; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 0 1px 4px rgba(31,53,86,.05); border: 1px solid rgba(31,53,86,.06); }
+  .hex { font: 500 10px/1.2 var(--eruso-font-sans); opacity: .85; }
+  .nm  { font: 600 12px/1.2 var(--eruso-font-sans); margin-bottom: 2px; }
+</style></head>
+<body>
+  <div class="grid">
+    <div class="col">
+      <h4>Warm Cream</h4>
+      <div class="row">
+        <div class="sw" style="background:#FAF8F5; color:#1F2937"><div class="nm">50</div><div class="hex">#FAF8F5</div></div>
+        <div class="sw" style="background:#F5F1E8; color:#1F2937"><div class="nm">100</div><div class="hex">#F5F1E8</div></div>
+        <div class="sw" style="background:#F4EFE7; color:#1F2937"><div class="nm">200</div><div class="hex">#F4EFE7</div></div>
+        <div class="sw" style="background:#F7F5F2; color:#1F2937"><div class="nm">paper</div><div class="hex">#F7F5F2</div></div>
+      </div>
+    </div>
+    <div class="col">
+      <h4>Cool Fog</h4>
+      <div class="row">
+        <div class="sw" style="background:#E8EDF2; color:#1F2937"><div class="nm">fog</div><div class="hex">#E8EDF2</div></div>
+        <div class="sw" style="background:#F1F4F8; color:#1F2937"><div class="nm">mist</div><div class="hex">#F1F4F8</div></div>
+        <div class="sw" style="background:#DCE5F3; color:#1F2937"><div class="nm">100</div><div class="hex">#DCE5F3</div></div>
+        <div class="sw" style="background:#FFFFFF; color:#1F2937"><div class="nm">white</div><div class="hex">#FFFFFF</div></div>
+      </div>
+    </div>
+  </div>
+</body></html>

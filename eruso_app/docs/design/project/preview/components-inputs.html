@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+<style>
+  body { margin: 0; padding: 24px; background: #FFFFFF; font-family: var(--eruso-font-sans); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fld label { display:block; font: 500 12px/1 var(--eruso-font-sans); color: #4B5563; margin-bottom: 6px; }
+  .inp { width:100%; box-sizing: border-box; font: 400 14px/1 var(--eruso-font-sans); padding: 12px 14px; border-radius: 10px; border: 1px solid #D1D5DB; background: #fff; outline: none; }
+  .inp:focus { border-color: #304D73; box-shadow: 0 0 0 3px rgba(48,77,115,.12); }
+  .inp.has-ico { padding-left: 38px; }
+  .wrap { position: relative; }
+  .wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 16px; }
+  .ta { resize:none; padding: 12px 14px; height: 80px; font:400 14px/1.55 var(--eruso-font-sans); border-radius: 10px; border: 1px solid #D1D5DB; width: 100%; box-sizing: border-box; }
+</style></head>
+<body>
+  <div class="grid">
+    <div class="fld">
+      <label>고인 성함</label>
+      <div class="wrap"><i class="ph-light ph-user"></i><input class="inp has-ico" placeholder="예: 김민서"/></div>
+    </div>
+    <div class="fld">
+      <label>기일</label>
+      <div class="wrap"><i class="ph-light ph-calendar"></i><input class="inp has-ico" placeholder="2024.05.18"/></div>
+    </div>
+    <div class="fld" style="grid-column: span 2;">
+      <label>추모 메시지</label>
+      <textarea class="ta" placeholder="따뜻한 마음을 담아 주세요…"></textarea>
+    </div>
+  </div>
+</body></html>

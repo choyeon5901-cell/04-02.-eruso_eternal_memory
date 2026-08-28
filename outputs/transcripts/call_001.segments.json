@@ -1,0 +1,65 @@
+{
+  "audio_path": "C:\\GitHub\\04-02. eruso_eternal_memory\\call_001.m4a",
+  "model_size": "base",
+  "language": "ko",
+  "use_vad": true,
+  "chunk_seconds": 60,
+  "overlap_seconds": 2,
+  "files_processed": [
+    "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_000_570_5200.wav",
+    "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_001_5720_10700.wav",
+    "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_002_11340_16700.wav",
+    "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_003_17390_20220.wav"
+  ],
+  "segments": [
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_000_570_5200.wav",
+      "start": 0.0,
+      "end": 1.0,
+      "text": "이따 해"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_000_570_5200.wav",
+      "start": 1.0,
+      "end": 3.0,
+      "text": "저기 일단 윤정희야 올거예요"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_000_570_5200.wav",
+      "start": 3.0,
+      "end": 5.0,
+      "text": "응? 윤정희"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_001_5720_10700.wav",
+      "start": 0.0,
+      "end": 1.0,
+      "text": "뭔데요?"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_001_5720_10700.wav",
+      "start": 1.0,
+      "end": 5.0,
+      "text": "어, 그러면 저게 내가 얘기해놨으니까 같이 나오건데"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_002_11340_16700.wav",
+      "start": 0.0,
+      "end": 2.0,
+      "text": "미칠리다 어디야? 미치겠네"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_002_11340_16700.wav",
+      "start": 2.0,
+      "end": 5.0,
+      "text": "몰라요 나도 한참 30분 남이 올거야 아마"
+    },
+    {
+      "source_file": "outputs\\transcripts\\_work\\call_001\\vad\\chunk_00000_0_20949_vad_003_17390_20220.wav",
+      "start": 0.0,
+      "end": 2.0,
+      "text": "알았어 밥 먹으러 가야지"
+    }
+  ],
+  "transcript_path": "outputs\\transcripts\\call_001.transcript.txt"
+}

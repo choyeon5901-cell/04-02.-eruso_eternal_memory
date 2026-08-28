@@ -1,0 +1,10 @@
+# 점검 모드 ON:  이 파일이 있으면 nginx가 임시 안내 페이지만 표시합니다.
+# 점검 모드 OFF: 이 파일을 삭제(또는 이름 변경)한 뒤 nginx reload.
+#
+# Windows (backend 폴더에서):
+#   copy maintenance.off maintenance.on
+#   docker compose exec nginx nginx -s reload
+#
+# OFF:
+#   del maintenance.on
+#   docker compose exec nginx nginx -s reload

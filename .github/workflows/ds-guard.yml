@@ -1,0 +1,21 @@
+name: Design System Guard
+
+on:
+  pull_request:
+    branches: [main, develop, "release/**"]
+
+jobs:
+  ds-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: CI grep guard
+        run: |
+          chmod +x scripts/ci/grep-hex-guard.sh
+          ./scripts/ci/grep-hex-guard.sh

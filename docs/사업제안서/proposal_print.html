@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 업무시스템 기능 사업제안서 — 인쇄용</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-900: #1F3556;
+      --navy-700: #304D73;
+      --gold-600: #C7A65B;
+      --cream-50: #FAF8F5;
+      --ink-900: #1F2937;
+      --ink-500: #6B7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans KR", sans-serif;
+      background: #ddd;
+      color: var(--ink-900);
+      padding: 20px;
+      font-weight: 300;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .toolbar h1 { font-size: 15px; color: var(--navy-900); font-family: "Noto Serif KR", serif; }
+    .btn {
+      border: none;
+      background: var(--navy-900);
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 20px;
+      padding: 18mm 16mm;
+      background: white;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+      position: relative;
+      page-break-after: always;
+    }
+    .page.cover {
+      background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-700) 100%);
+      color: var(--cream-50);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding-bottom: 24mm;
+    }
+    .brand-lg {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 56px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 8mm;
+    }
+    .cover h2 {
+      font-family: "Noto Serif KR", serif;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 6mm;
+    }
+    .cover p { font-size: 13px; opacity: 0.85; line-height: 1.7; }
+    .cover-meta {
+      margin-top: 14mm;
+      font-size: 11px;
+      opacity: 0.7;
+      line-height: 1.8;
+    }
+    .page-num {
+      position: absolute;
+      bottom: 10mm;
+      right: 16mm;
+      font-size: 10px;
+      color: var(--ink-500);
+    }
+    .cover .page-num { color: rgba(255,255,255,0.4); }
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold-600);
+      margin-bottom: 4mm;
+    }
+    h2.title {
+      font-family: "Noto Serif KR", serif;
+      font-size: 20px;
+      color: var(--navy-900);
+      margin-bottom: 5mm;
+      font-weight: 600;
+    }
+    h3 {
+      font-size: 13px;
+      color: var(--navy-700);
+      margin: 4mm 0 2mm;
+      font-weight: 500;
+    }
+    p, li {
+      font-size: 11.5px;
+      line-height: 1.75;
+      color: var(--ink-900);
+    }
+    p.muted { color: var(--ink-500); }
+    ul { padding-left: 5mm; margin-bottom: 3mm; }
+    li { margin-bottom: 1.5mm; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin: 3mm 0 5mm;
+    }
+    th, td {
+      border: 1px solid rgba(31,53,86,0.12);
+      padding: 2.5mm 3mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: rgba(31,53,86,0.06);
+      color: var(--navy-900);
+      font-weight: 500;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5mm;
+    }
+    .value-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      margin: 4mm 0;
+    }
+    .card {
+      border: 1px solid rgba(31,53,86,0.1);
+      padding: 3mm;
+      border-radius: 4px;
+      background: var(--cream-50);
+    }
+    .card b { display: block; font-size: 11px; color: var(--navy-900); margin-bottom: 1mm; }
+    .card span { font-size: 10px; color: var(--ink-500); line-height: 1.5; }
+    .diagram {
+      font-family: monospace;
+      font-size: 9px;
+      line-height: 1.45;
+      background: var(--cream-50);
+      border: 1px solid rgba(31,53,86,0.1);
+      padding: 4mm;
+      margin: 3mm 0;
+      white-space: pre;
+      color: var(--navy-700);
+    }
+    .contact-box {
+      margin-top: auto;
+      padding: 5mm;
+      background: var(--navy-900);
+      color: var(--cream-50);
+      border-radius: 4px;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+    .contact-box .gold { color: var(--gold-600); }
+    .badge { font-size: 9px; color: var(--gold-600); }
+    @media print {
+      body { background: white; padding: 0; }
+      .toolbar { display: none; }
+      .page { box-shadow: none; margin: 0; }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1>업무시스템 기능 사업제안서 · A4 세로 · 8페이지</h1>
+    <div style="display:flex;gap:8px;">
+      <button class="btn" type="button" onclick="window.print()">인쇄 / PDF</button>
+      <a class="btn" href="proposal_slides.html" style="background:var(--navy-700);">발표 슬라이드</a>
+    </div>
+  </div>
+
+  <!-- P1 표지 -->
+  <section class="page cover">
+    <p class="brand-lg">이루소</p>
+    <h2>업무시스템 기능<br />사업제안서</h2>
+    <p>디지털 추모 통합 플랫폼 — 홈페이지 · 웹 · 앱 · 관리시스템 · 온라인 제사당</p>
+    <div class="cover-meta">
+      문서 버전 2026-08-02<br />
+      (주)이루소 · 대표 강동안<br />
+      010-2960-8688 · dn5901@eruso.co.kr · www.eruso.co.kr
+    </div>
+    <span class="page-num">01</span>
+  </section>
+
+  <!-- P2 개요 -->
+  <section class="page">
+    <p class="eyebrow">Overview</p>
+    <h2 class="title">1. 제안 개요</h2>
+    <h3>1.1 사업 목적</h3>
+    <p>이루소는 <strong>조문 이후에도 이어지는 디지털 추모</strong>를 목표로, 홈페이지·웹·모바일 앱·관리 시스템·온라인 제사당·현장 키오스크를 하나의 업무 흐름으로 연결하는 통합 디지털 추모 플랫폼입니다.</p>
+    <p class="muted" style="margin-top:3mm;">장례·봉안·추모 시설(B2B)과 유족·방문자(B2C)가 회원가입 → 고인 등록 → 추모관 운영 → 제사·추모 이용 → 운영·고도화까지 동일 데이터 위에서 이용합니다.</p>
+    <h3>1.2 핵심 가치</h3>
+    <div class="value-cards">
+      <div class="card"><b>통합 운영</b><span>계정·추모관·부고·일정 데이터 공유</span></div>
+      <div class="card"><b>다채널 접근</b><span>웹·APK·키오스크·제사당 연동</span></div>
+      <div class="card"><b>AI 추모</b><span>복원·영상·RAG 기억 안내</span></div>
+      <div class="card"><b>B2B 확장</b><span>상담→개설→권한·정산 CMS</span></div>
+    </div>
+    <h3>1.3 업무 프로세스</h3>
+    <p class="diagram">[1.서비스 운영] → [2.회원가입] → [3.고인등록] → [4.추모관 운영]
+         ↓                                              ↓
+[6.개선·보완] ← [5.서비스 이용] ←──────────────────────┘
+         ↓
+    [7.고도화]</p>
+    <span class="page-num">02</span>
+  </section>
+
+  <!-- P3 시스템 구성 -->
+  <section class="page">
+    <p class="eyebrow">Architecture</p>
+    <h2 class="title">2. 시스템 구성 (7개 채널)</h2>
+    <div class="diagram">┌──────────────── 이루소 통합 추모 플랫폼 ────────────────┐
+│ 홈페이지 │ 웹(사용자) │ 웹(관리자) │ 사용자 앱(APK)      │
+│ 관리자앱*│ 제사당 웹  │ 제사당 앱  │  *웹 관리자 우선    │
+└────────────────── FastAPI · MariaDB · AI 엔진 ──────────┘</div>
+    <table>
+      <tr><th>#</th><th>시스템</th><th>역할</th><th>상태</th></tr>
+      <tr><td>1</td><td>홈페이지</td><td>브랜드·서비스 안내·상담 유입</td><td>운영</td></tr>
+      <tr><td>2</td><td>웹(사용자)</td><td>추모관·부고·요금제·공개 조문</td><td>운영</td></tr>
+      <tr><td>3</td><td>웹(관리자)</td><td>B2B CMS·상담·통계·정산</td><td>운영</td></tr>
+      <tr><td>4</td><td>사용자 앱</td><td>유족 모바일·사진·방명록</td><td>운영</td></tr>
+      <tr><td>5</td><td>관리자 앱</td><td>현장 이동 관리</td><td>웹 우선</td></tr>
+      <tr><td>6</td><td>제사당 웹</td><td>성심 일반·프리미엄·향우 3D</td><td>3D 예정</td></tr>
+      <tr><td>7</td><td>제사당 앱</td><td>모바일 제사 참여</td><td>3D 예정</td></tr>
+    </table>
+    <h3>기술 스택</h3>
+    <p>FastAPI · React · Expo/React Native · RAG/SadTalker/3DGS · AES-256 PII · JWT</p>
+    <span class="page-num">03</span>
+  </section>
+
+  <!-- P4 프로세스 1-4 -->
+  <section class="page">
+    <p class="eyebrow">Process 1–4</p>
+    <h2 class="title">3. 업무 프로세스 (1~4단계)</h2>
+    <div class="two-col">
+      <div>
+        <h3>① 서비스 운영</h3>
+        <ul>
+          <li>관리자 대시보드·통계·로그</li>
+          <li>PII 암복호화·2차 인증</li>
+          <li>APK 배포·키오스크 현장 안내</li>
+          <li>상태 모니터링·B2B 파트너 지원</li>
+        </ul>
+        <h3>② 회원가입</h3>
+        <ul>
+          <li>약관 동의(서비스·개인정보·마케팅)</li>
+          <li>아이디·소셜(카카오·네이버·구글)</li>
+          <li>4단계 요금제 선택</li>
+          <li>게스트 추모관 방문</li>
+        </ul>
+      </div>
+      <div>
+        <h3>③ 고인 등록</h3>
+        <ul>
+          <li>앱 원스텝 가입+추모관 생성</li>
+          <li>관리자·상담 승인 후 개설</li>
+          <li>부고장 연동 자동 생성</li>
+          <li>제사당 프리미엄 고인 연동</li>
+        </ul>
+        <h3>④ 추모관 개설·운영</h3>
+        <ul>
+          <li>프로필·템플릿·영정·배경영상·BGM</li>
+          <li>사진첩·일정·방명록(음성)</li>
+          <li>AI 복원·영상·RAG 대화</li>
+          <li>탭 권한·공개/비공개·변경 이력</li>
+        </ul>
+      </div>
+    </div>
+    <span class="page-num">04</span>
+  </section>
+
+  <!-- P5 프로세스 5-7 -->
+  <section class="page">
+    <p class="eyebrow">Process 5–7</p>
+    <h2 class="title">4. 업무 프로세스 (5~7단계)</h2>
+    <h3>⑤ 사용자 서비스 이용</h3>
+    <table>
+      <tr><th>시나리오</th><th>기능</th><th>채널</th></tr>
+      <tr><td>유족 관리</td><td>추모관 편집·가족 공동 운영</td><td>웹·앱</td></tr>
+      <tr><td>방문자 조문</td><td>공개 뷰·방명록·디지털 헌화</td><td>웹·앱</td></tr>
+      <tr><td>온라인 제사</td><td>성심 일반·프리미엄(SSO)</td><td>웹·앱</td></tr>
+      <tr><td>현장 안내</td><td>키오스크 음성·위치 안내</td><td>키오스크</td></tr>
+      <tr><td>정보 검색</td><td>장례식장·국립묘지 공공 API</td><td>웹</td></tr>
+    </table>
+    <h3>⑥ 서비스 개선·보완</h3>
+    <ul>
+      <li>상담 워크플로(접수→승인→완료) · 커뮤니티 피드백 AI 분류</li>
+      <li>운영·사용자 매뉴얼 · 약관·정책 관리 · PG 결제 안정화</li>
+    </ul>
+    <h3>⑦ 고도화 로드맵</h3>
+    <ul>
+      <li><strong>단기:</strong> PG 실연동 · 푸시(기일) · 공공 API 승인</li>
+      <li><strong>중기:</strong> 향우 3D 제사당 · 아바타 3DGS · RAG 고도화</li>
+      <li><strong>장기:</strong> 전국 시설 API · 글로벌 · 디지털 유산</li>
+    </ul>
+    <span class="page-num">05</span>
+  </section>
+
+  <!-- P6 추모관·AI -->
+  <section class="page">
+    <p class="eyebrow">Memorial & AI</p>
+    <h2 class="title">5. 추모관 · AI 기능</h2>
+    <div class="two-col">
+      <div>
+        <h3>추모관 콘텐츠</h3>
+        <ul>
+          <li>고인 프로필·소개·템플릿 6종</li>
+          <li>영정 스타일·배경 이미지/영상</li>
+          <li>사진첩·추모 일정·부고장</li>
+          <li>추모록·방명록(텍스트·음성 STT)</li>
+          <li>공개 URL·비공개 접근 게이트</li>
+        </ul>
+      </div>
+      <div>
+        <h3>AI 추모 (차별화)</h3>
+        <ul>
+          <li>AI 사진 복원</li>
+          <li>AI 추모 콘텐츠팩(시·헌정글)</li>
+          <li>AI 추모 영상(SadTalker)</li>
+          <li>AI BGM 생성(MusicGen)</li>
+          <li>RAG 기억 안내 대화(SHARE+)</li>
+          <li>추모 아바타 3DGS <span class="badge">베타</span></li>
+        </ul>
+      </div>
+    </div>
+    <h3>온라인 제사당</h3>
+    <table>
+      <tr><th>상품</th><th>특징</th><th>이용권(안내)</th><th>상태</th></tr>
+      <tr><td>성심 일반</td><td>실시간 제사·게스트 5인·60분</td><td>1,100원/1회</td><td>운영</td></tr>
+      <tr><td>성심 프리미엄</td><td>15단계·3D 소각·향·게스트 20인</td><td>11,000원/1회</td><td>운영</td></tr>
+      <tr><td>향우 3D 프리미엄</td><td>몰입형 3D 제사 공간</td><td>미정</td><td>예정</td></tr>
+    </table>
+    <span class="page-num">06</span>
+  </section>
+
+  <!-- P7 B2B·요금제 -->
+  <section class="page">
+    <p class="eyebrow">B2B & Pricing</p>
+    <h2 class="title">6. 관리시스템 · 요금제</h2>
+    <h3>웹 관리자 (B2B CMS)</h3>
+    <ul>
+      <li>대시보드 · 추모관 일괄 관리 · 부고장 · 상담·이용신청</li>
+      <li>커뮤니티 의견 검토 · 통계 · 회원·권한·PII</li>
+      <li>요금제·포인트·정산 · 탭별 콘텐츠 권한</li>
+    </ul>
+    <h3>요금제 (4단계)</h3>
+    <table>
+      <tr><th>요금제</th><th>가격</th><th>핵심 혜택</th></tr>
+      <tr><td>무료 FREE</td><td>0원</td><td>추모관 1 · 사진 1 · 방명록 5</td></tr>
+      <tr><td>기억의 보존</td><td>9,900원/년</td><td>추모관 5 · 사진 20 · 자동 백업</td></tr>
+      <tr><td>기억의 공유</td><td>29,900원/년</td><td>추모관 10 · 공동운영 · 기일알림 · RAG</td></tr>
+      <tr><td>기억의 영속</td><td>99,000원/3년</td><td>추모관 100 · 전 기능 · Export</td></tr>
+    </table>
+    <h3>제안 효과</h3>
+    <div class="two-col">
+      <div class="card"><b>B2B</b><span>사후 케어 수익 · 상담→개설 원스톱 · QR·키오스크 디지털 전환</span></div>
+      <div class="card"><b>B2C</b><span>언제 어디서나 추모 · AI 정서 연결 · 가족 공동 운영</span></div>
+    </div>
+    <span class="page-num">07</span>
+  </section>
+
+  <!-- P8 도입·연락 -->
+  <section class="page" style="display:flex;flex-direction:column;">
+    <p class="eyebrow">Next Step</p>
+    <h2 class="title">7. 도입 절차 · 문의</h2>
+    <table>
+      <tr><th>단계</th><th>내용</th></tr>
+      <tr><td>1. 상담</td><td>시설·상품에 맞는 패키지·요금제 협의</td></tr>
+      <tr><td>2. 데모</td><td>추모관·관리자·제사당·앱 시연</td></tr>
+      <tr><td>3. 시범 운영</td><td>상담 워크플로 기반 추모관 개설</td></tr>
+      <tr><td>4. 정식 운영</td><td>화이트라벨·시설 전용 페이지 확대</td></tr>
+    </table>
+    <p style="margin-top:6mm;">본 문서는 2026-08-02 기준 구현 현황을 반영한 사업 제안용 기능 명세입니다.</p>
+    <div class="contact-box" style="margin-top:8mm;">
+      <strong style="font-size:13px;">(주)이루소</strong> · 대표 강동안<br />
+      <span class="gold">010-2960-8688</span> · dn5901@eruso.co.kr · www.eruso.co.kr<br />
+      세종특별자치시 조치원읍 장안로 41, 세종창업빌 104호
+    </div>
+    <span class="page-num">08</span>
+  </section>
+</body>
+</html>

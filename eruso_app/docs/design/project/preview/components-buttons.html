@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+  body { margin: 0; padding: 28px; background: #FAF8F5; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .ttl { font: 600 11px/1 var(--eruso-font-sans); color: #6B7280; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+  .btn { font: 500 14px/1 var(--eruso-font-sans); border-radius: 8px; padding: 12px 20px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .pri { background:#C7A65B; color:#fff; box-shadow: 0 4px 14px rgba(199,166,91,.32); }
+  .navy { background:#304D73; color:#fff; }
+  .ghost { background: transparent; color:#304D73; border: 1px solid #DCE5F3; }
+  .text { background: transparent; color:#6B7280; padding: 10px 12px; min-height: auto; }
+  .danger { background:#C25450; color:#fff; }
+  .lg { font-size: 16px; padding: 14px 26px; min-height: 52px; }
+  .sm { font-size: 13px; padding: 8px 14px; min-height: 36px; }
+</style></head>
+<body>
+  <div class="ttl">Primary · Gold CTA</div>
+  <div class="row">
+    <button class="btn pri sm">메시지 남기기</button>
+    <button class="btn pri">메시지 남기기</button>
+    <button class="btn pri lg"><i class="ph ph-sparkle"></i>AI로 만들기</button>
+    <button class="btn pri" disabled style="opacity:.5;cursor:not-allowed">비활성</button>
+  </div>
+  <div class="ttl" style="margin-top:18px">Navy · Secondary</div>
+  <div class="row">
+    <button class="btn navy">예약하기</button>
+    <button class="btn navy"><i class="ph ph-calendar"></i>일정 보기</button>
+    <button class="btn ghost">취소</button>
+    <button class="btn text">자세히 보기 →</button>
+    <button class="btn danger"><i class="ph-fill ph-warning-circle"></i>삭제</button>
+  </div>
+</body></html>

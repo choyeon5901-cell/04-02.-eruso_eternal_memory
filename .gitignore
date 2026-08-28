@@ -1,0 +1,107 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.pyc
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Environment files (keep .env.example, ignore actual .env)
+# 실제 .env 파일 (시크릿 포함) - git 추적 제외
+backend/.env
+backend/kiosk/.env.kiosk
+frontend/.env.local
+.env.local
+.env.production
+
+# Logs
+backend/logs/*.log
+backend/logs/*.log.*
+
+# DB files (SQLite - MariaDB는 외부)
+backend/*.db
+backend/**/*.db
+
+# Uploads (생성된 파일, 용량 큼)
+backend/app/uploads/
+backend/uploads/
+
+# Test cache
+backend/tests/__pycache__/
+backend/decrypt_text/__pycache__/
+**/__pycache__/
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend_v1/node_modules/
+.npm/
+
+# React build
+frontend/build/
+frontend_v1/build/
+
+# Old/backup versions
+frontend_v1/
+ai_engines_v1/
+
+# CSS backup files
+frontend/src/App_*.css
+frontend/src/*_fixed.css
+frontend/src/*_final*.css
+frontend/src/*_full.css
+frontend/src/*_bak.css
+
+# JSX backups
+frontend/src/*_final_share.jsx
+frontend/src/components/*_snippet.jsx
+
+# Page backups
+frontend/src/pages/bak/
+
+# Test files
+frontend/visitor-message-test.json
+backend/app/image/
+
+# Design docs (대용량)
+docs/design/
+
+# Temp/backup
+99. bak/
+backend/data/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+backend/db_data/
+backend/venv_311/
+backend/build/
+backend/dist/
+frontend/tts_audio/
+*.tar.gz
+backend/kiosk/ai/raw/
+releases/
+*.apk
+*.zip
+
+# 반응형 마이그레이션 이전 백업
+*.resp-before.js

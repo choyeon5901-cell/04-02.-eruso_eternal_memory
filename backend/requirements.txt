@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+python-dotenv
+pillow
+python-multipart
+openai
+cryptography
+passlib[bcrypt]
+python-jose[cryptography]
+torch
+torchvision
+numpy
+opencv-python
+requests
+replicate

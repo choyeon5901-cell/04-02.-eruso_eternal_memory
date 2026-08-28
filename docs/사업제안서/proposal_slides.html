@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 업무시스템 — 발표 슬라이드</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-900: #1F3556;
+      --navy-700: #304D73;
+      --gold-600: #C7A65B;
+      --cream-50: #FAF8F5;
+      --ink-500: #6B7280;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; background: #111; font-family: "Noto Sans KR", sans-serif; }
+    .deck { height: 100vh; position: relative; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6vh 8vw;
+      background: var(--cream-50);
+      color: #1F2937;
+    }
+    .slide.active { display: flex; }
+    .slide.dark {
+      background: linear-gradient(145deg, var(--navy-900), var(--navy-700));
+      color: var(--cream-50);
+    }
+    .slide-num {
+      position: absolute;
+      bottom: 3vh;
+      right: 4vw;
+      font-size: 12px;
+      opacity: 0.45;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-600);
+      margin-bottom: 2vh;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", "Noto Serif KR", serif;
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 2vh;
+    }
+    h2 {
+      font-family: "Noto Serif KR", serif;
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 600;
+      margin-bottom: 3vh;
+      color: var(--navy-900);
+    }
+    .dark h2 { color: var(--cream-50); }
+    .sub {
+      font-size: clamp(14px, 1.6vw, 20px);
+      line-height: 1.65;
+      opacity: 0.85;
+      max-width: 70ch;
+      font-weight: 300;
+    }
+    ul.cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2vh 4vw;
+      list-style: none;
+      font-size: clamp(13px, 1.4vw, 17px);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+    ul.cols li::before { content: "· "; color: var(--gold-600); font-weight: 600; }
+    ul.single { list-style: none; font-size: clamp(14px, 1.5vw, 18px); line-height: 1.75; font-weight: 300; }
+    ul.single li { margin-bottom: 1vh; padding-left: 1.2em; position: relative; }
+    ul.single li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 6px; height: 6px; border-radius: 50%; background: var(--gold-600); }
+    table {
+      width: 100%;
+      max-width: 900px;
+      border-collapse: collapse;
+      font-size: clamp(12px, 1.2vw, 15px);
+      margin-top: 2vh;
+    }
+    th, td { border: 1px solid rgba(31,53,86,0.15); padding: 1.2vh 1.2vw; text-align: left; }
+    th { background: rgba(31,53,86,0.08); font-weight: 500; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2vw;
+      margin-top: 3vh;
+      max-width: 1000px;
+    }
+    .card {
+      background: white;
+      border: 1px solid rgba(31,53,86,0.1);
+      padding: 2vh 1.5vw;
+      border-radius: 8px;
+    }
+    .card b { display: block; font-size: 14px; color: var(--navy-900); margin-bottom: 0.5vh; }
+    .card span { font-size: 12px; color: var(--ink-500); line-height: 1.5; }
+    .flow {
+      font-family: monospace;
+      font-size: clamp(11px, 1.1vw, 14px);
+      background: rgba(31,53,86,0.06);
+      padding: 2vh 2vw;
+      border-radius: 8px;
+      line-height: 1.6;
+      max-width: 800px;
+      margin-top: 2vh;
+    }
+    .nav-hint {
+      position: fixed;
+      bottom: 2vh;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      z-index: 100;
+      pointer-events: none;
+    }
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+    }
+    .toolbar button, .toolbar a {
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    @media print {
+      .nav-hint, .toolbar { display: none; }
+      .slide { display: flex !important; position: relative; page-break-after: always; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">PDF</button>
+    <a href="proposal_print.html">인쇄본</a>
+    <a href="../영업_팜플렛/system_trifold.html">팜플렛</a>
+  </div>
+  <p class="nav-hint">← → 또는 클릭으로 이동 · F11 전체화면</p>
+
+  <div class="deck" id="deck">
+    <!-- S01 -->
+    <section class="slide dark active">
+      <p class="eyebrow">eruso · 2026</p>
+      <h1>이루소</h1>
+      <p class="sub">디지털 추모 통합 플랫폼<br />업무시스템 기능 제안</p>
+      <p class="sub" style="margin-top:4vh;font-size:14px;opacity:0.65;">(주)이루소 · 강동안 대표</p>
+      <span class="slide-num">01 / 14</span>
+    </section>
+
+    <!-- S02 -->
+    <section class="slide">
+      <p class="eyebrow">Problem</p>
+      <h2>조문이 끝난 뒤에도,<br />기억은 이어져야 합니다</h2>
+      <ul class="single">
+        <li>조문객은 흩어지고, 사진과 메시지는 채팅방에 묻힙니다</li>
+        <li>기일이 되어도 다시 모을 자리가 없습니다</li>
+        <li>시설·상조·유족 모두 <strong>사후 케어의 빈틈</strong>을 겪습니다</li>
+      </ul>
+      <span class="slide-num">02 / 14</span>
+    </section>
+
+    <!-- S03 -->
+    <section class="slide">
+      <p class="eyebrow">Solution</p>
+      <h2>하나의 플랫폼, 7개 채널</h2>
+      <div class="cards">
+        <div class="card"><b>홈페이지</b><span>브랜드·유입</span></div>
+        <div class="card"><b>웹 사용자</b><span>추모관·부고</span></div>
+        <div class="card"><b>웹 관리자</b><span>B2B CMS</span></div>
+        <div class="card"><b>사용자 앱</b><span>유족 APK</span></div>
+        <div class="card"><b>관리자</b><span>웹 우선</span></div>
+        <div class="card"><b>제사당 웹</b><span>일반·프리미엄</span></div>
+        <div class="card"><b>제사당 앱</b><span>모바일 제사</span></div>
+        <div class="card"><b>키오스크</b><span>현장 안내</span></div>
+      </div>
+      <span class="slide-num">03 / 14</span>
+    </section>
+
+    <!-- S04 -->
+    <section class="slide">
+      <p class="eyebrow">Process</p>
+      <h2>업무 프로세스 7단계</h2>
+      <p class="flow">① 운영 → ② 가입 → ③ 고인등록 → ④ 추모관 → ⑤ 이용 → ⑥ 개선 → ⑦ 고도화</p>
+      <ul class="cols" style="margin-top:3vh;">
+        <li><strong>운영</strong> 대시보드·통계·보안</li>
+        <li><strong>가입</strong> 약관·소셜·요금제</li>
+        <li><strong>고인</strong> 앱·상담·부고 연동</li>
+        <li><strong>추모관</strong> 사진·AI·일정·방명록</li>
+        <li><strong>이용</strong> 조문·제사당·키오스크</li>
+        <li><strong>개선</strong> 상담·피드백·결제</li>
+        <li><strong>고도화</strong> 3D 제사·전국 연동</li>
+      </ul>
+      <span class="slide-num">04 / 14</span>
+    </section>
+
+    <!-- S05 -->
+    <section class="slide">
+      <p class="eyebrow">Memorial</p>
+      <h2>추모관 — 디지털 기억의 집</h2>
+      <ul class="cols">
+        <li>고인 프로필·영정·배경영상·BGM</li>
+        <li>사진첩·추모 일정·부고장</li>
+        <li>방명록(텍스트·음성 STT)</li>
+        <li>공개/비공개·가족 공동 운영</li>
+        <li>템플릿 6종·포트레이트 스타일</li>
+        <li>탭별 권한(관리자 설정)</li>
+      </ul>
+      <span class="slide-num">05 / 14</span>
+    </section>
+
+    <!-- S06 -->
+    <section class="slide">
+      <p class="eyebrow">AI</p>
+      <h2>AI 추모 — 차별화 기능</h2>
+      <ul class="cols">
+        <li>AI 사진 복원</li>
+        <li>AI 추모 콘텐츠팩(시·헌정글)</li>
+        <li>AI 추모 영상(SadTalker)</li>
+        <li>AI BGM 생성</li>
+        <li>RAG 기억 안내 대화</li>
+        <li>추모 아바타 3DGS (베타)</li>
+      </ul>
+      <span class="slide-num">06 / 14</span>
+    </section>
+
+    <!-- S07 -->
+    <section class="slide">
+      <p class="eyebrow">Jesa</p>
+      <h2>온라인 제사당</h2>
+      <table>
+        <tr><th>상품</th><th>특징</th><th>상태</th></tr>
+        <tr><td>성심 일반</td><td>실시간 제사·게스트 5인</td><td>운영</td></tr>
+        <tr><td>성심 프리미엄</td><td>15단계·3D 소각·향·추모관 연동</td><td>운영</td></tr>
+        <tr><td>향우 3D 프리미엄</td><td>몰입형 3D 제사 공간</td><td>예정</td></tr>
+      </table>
+      <p class="sub" style="margin-top:3vh;">이루소 로그인 SSO → 제사당 자동 입장</p>
+      <span class="slide-num">07 / 14</span>
+    </section>
+
+    <!-- S08 -->
+    <section class="slide">
+      <p class="eyebrow">Mobile</p>
+      <h2>사용자 앱 (APK)</h2>
+      <ul class="cols">
+        <li>3단계 가입(약관→계정→고인)</li>
+        <li>가입 시 추모관 자동 생성</li>
+        <li>사진·영상·방명록 업로드</li>
+        <li>AI 복원·추모 가이드</li>
+        <li>사이버 추모관 탐색</li>
+        <li>커뮤니티 의견·요금제</li>
+      </ul>
+      <span class="slide-num">08 / 14</span>
+    </section>
+
+    <!-- S09 -->
+    <section class="slide">
+      <p class="eyebrow">B2B</p>
+      <h2>웹 관리자 시스템</h2>
+      <ul class="cols">
+        <li>대시보드·통계</li>
+        <li>추모관·부고장 관리</li>
+        <li>상담·이용신청 워크플로</li>
+        <li>커뮤니티 피드백 검토</li>
+        <li>회원·PII·정산</li>
+        <li>탭 권한·변경 이력</li>
+      </ul>
+      <p class="sub" style="margin-top:3vh;"><strong>상담 → 승인 → 추모관 자동 개설</strong> (B2B 권장 경로)</p>
+      <span class="slide-num">09 / 14</span>
+    </section>
+
+    <!-- S10 -->
+    <section class="slide">
+      <p class="eyebrow">Pricing</p>
+      <h2>요금제 4단계</h2>
+      <table>
+        <tr><th>플랜</th><th>가격</th><th>한 줄</th></tr>
+        <tr><td>무료</td><td>0원</td><td>추모관 1로 시작</td></tr>
+        <tr><td>기억의 보존</td><td>9,900원/년</td><td>사진·백업 확대</td></tr>
+        <tr><td>기억의 공유</td><td>29,900원/년</td><td>공동운영·RAG·헌화</td></tr>
+        <tr><td>기억의 영속</td><td>99,000원/3년</td><td>장기 보존·전 기능</td></tr>
+      </table>
+      <p class="sub" style="margin-top:2vh;">+ 온라인 제사당 이용권 · 포인트 마이크로과금</p>
+      <span class="slide-num">10 / 14</span>
+    </section>
+
+    <!-- S11 -->
+    <section class="slide">
+      <p class="eyebrow">Kiosk</p>
+      <h2>현장 키오스크</h2>
+      <ul class="single">
+        <li>Whisper STT + 고령·사투리 적응 NLP</li>
+        <li>봉안함 위치·추모관·시설 음성 안내</li>
+        <li>추모 메시지·AI 콘텐츠 현장 이용</li>
+      </ul>
+      <span class="slide-num">11 / 14</span>
+    </section>
+
+    <!-- S12 -->
+    <section class="slide">
+      <p class="eyebrow">Roadmap</p>
+      <h2>고도화 로드맵</h2>
+      <ul class="single">
+        <li><strong>단기</strong> PG 실연동 · 푸시(기일) · 공공 API</li>
+        <li><strong>중기</strong> 향우 3D 제사당 · 아바타 3DGS · RAG 고도화</li>
+        <li><strong>장기</strong> 전국 시설 API · 글로벌 · 디지털 유산</li>
+      </ul>
+      <span class="slide-num">12 / 14</span>
+    </section>
+
+    <!-- S13 -->
+    <section class="slide">
+      <p class="eyebrow">Onboarding</p>
+      <h2>도입 3단계</h2>
+      <ul class="single" style="font-size:20px;margin-top:2vh;">
+        <li><strong>1. 상담</strong> — 패키지·요금제 협의</li>
+        <li><strong>2. 데모</strong> — 추모관·관리자·제사당 시연</li>
+        <li><strong>3. 시범 운영</strong> — 상담 워크플로 기반 개설</li>
+      </ul>
+      <span class="slide-num">13 / 14</span>
+    </section>
+
+    <!-- S14 -->
+    <section class="slide dark">
+      <p class="eyebrow">Contact</p>
+      <h2>제휴·도입 문의</h2>
+      <p class="sub" style="font-size:22px;line-height:2;">
+        010-2960-8688<br />
+        dn5901@eruso.co.kr<br />
+        www.eruso.co.kr
+      </p>
+      <p class="sub" style="margin-top:4vh;font-size:14px;opacity:0.7;">
+        (주)이루소 · 강동안 대표<br />
+        세종특별자치시 조치원읍 장안로 41, 세종창업빌 104호
+      </p>
+      <span class="slide-num">14 / 14</span>
+    </section>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    let idx = 0;
+    function show(i) {
+      idx = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => s.classList.toggle("active", n === idx));
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); show(idx + 1); }
+      if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); show(idx - 1); }
+      if (e.key === "Home") show(0);
+      if (e.key === "End") show(slides.length - 1);
+    });
+    document.getElementById("deck").addEventListener("click", (e) => {
+      if (e.target.closest(".toolbar")) return;
+      const x = e.clientX / window.innerWidth;
+      show(x > 0.35 ? idx + 1 : idx - 1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "count": 50330,
+  "train": 42780,
+  "valid": 7550,
+  "names": 6,
+  "aihub_unknown_samples": 50000
+}

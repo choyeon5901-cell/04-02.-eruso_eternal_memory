@@ -1,0 +1,14 @@
+name = "eruso-maintenance"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+# 배포 시 자동으로 존 라우트 연결 (DNS Proxied/주황구름 필요)
+routes = [
+  { pattern = "erum2026.co.kr/*", zone_name = "erum2026.co.kr" },
+  { pattern = "www.erum2026.co.kr/*", zone_name = "erum2026.co.kr" },
+]
+
+[vars]
+# 강제 점검: "1" / 정상: "0"
+MAINTENANCE = "0"

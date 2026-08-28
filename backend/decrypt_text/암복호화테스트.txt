@@ -1,0 +1,5 @@
+python decrypt_text\decrypt_test.py
+
+python decrypt_text\password_check.py
+
+python make_password_hash.py

@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 28px; background: #FAF8F5; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .ttl { font: 600 11px/1 var(--eruso-font-sans); color: #6B7280; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; }
+  .chip { font: 500 13px/1 var(--eruso-font-sans); padding: 9px 16px; border-radius: 999px; cursor: pointer; transition: all .18s; user-select: none; }
+  .chip.idle { background: #fff; color: #4B5563; border: 1px solid #E5E7EB; }
+  .chip.idle:hover { border-color: #A68EC7; color: #A68EC7; }
+  .chip.active { background: #A68EC7; color: #fff; box-shadow: 0 4px 14px rgba(166,142,199,.32); }
+  .chip.gold { background: rgba(199,166,91,.14); color: #A88845; border: 1px solid rgba(199,166,91,.32); }
+  .badge { font: 500 11px/1 var(--eruso-font-sans); padding: 4px 10px; border-radius: 999px; letter-spacing: .02em; }
+</style></head>
+<body>
+  <div class="ttl">Keyword Chips · 추모 메시지</div>
+  <div class="row">
+    <div class="chip active">사랑합니다</div>
+    <div class="chip idle">그리움</div>
+    <div class="chip idle">영원히</div>
+    <div class="chip idle">고맙습니다</div>
+    <div class="chip idle">보고싶습니다</div>
+    <div class="chip idle">잊지 않겠습니다</div>
+  </div>
+  <div class="ttl" style="margin-top:6px">Tag Chips</div>
+  <div class="row">
+    <div class="chip gold">클래식</div>
+    <div class="chip gold">모던</div>
+    <div class="chip gold">가든</div>
+    <div class="chip gold">미니멀</div>
+  </div>
+  <div class="ttl" style="margin-top:6px">Status Badges</div>
+  <div class="row">
+    <span class="badge" style="background:#E5F0E9;color:#3F7551">● 공개</span>
+    <span class="badge" style="background:#FBEFE2;color:#A88845">● 임시저장</span>
+    <span class="badge" style="background:#F2E4E4;color:#A04945">● 비공개</span>
+    <span class="badge" style="background:#E8EDF2;color:#4A6B96">● 검토중</span>
+  </div>
+</body></html>

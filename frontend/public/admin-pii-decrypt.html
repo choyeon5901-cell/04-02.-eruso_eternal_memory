@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <title>PII 복호화 · eruso Admin</title>
+  <style>
+    :root { --navy:#1F3556; --navy-700:#304D73; --gold:#C7A65B; --cream:#FAF8F5; --ink:#1F2937; --muted:#6B7280; --border:#E9E5DE; --ok:#065f46; --err:#991b1b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Noto Sans KR",system-ui,sans-serif; background:var(--cream); color:var(--ink); }
+    header { background:linear-gradient(135deg,var(--navy),var(--navy-700)); color:#F5F1E8; padding:22px 28px; }
+    header h1 { margin:0 0 6px; font-size:20px; }
+    header p { margin:0; font-size:13px; opacity:.85; }
+    main { max-width:920px; margin:0 auto; padding:24px; }
+    .card { background:rgba(255,255,255,.85); border:1px solid rgba(31,53,86,.08); border-radius:14px; padding:20px 22px; margin-bottom:16px; box-shadow:0 2px 10px rgba(31,53,86,.06); }
+    h2 { margin:0 0 8px; font-size:17px; }
+    .desc { margin:0 0 14px; font-size:13px; color:var(--muted); }
+    label { display:block; font-size:12px; font-weight:700; margin:8px 0 6px; color:#4B5563; }
+    textarea,input,select { width:100%; padding:10px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13px; font-family:ui-monospace,Menlo,monospace; background:#fff; }
+    textarea { min-height:100px; resize:vertical; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+    button { border:none; border-radius:8px; padding:9px 14px; cursor:pointer; font-size:13px; font-weight:700; }
+    .primary { background:var(--navy); color:#FAF8F5; }
+    .ghost { background:#fff; color:var(--muted); border:1.5px solid var(--border); }
+    .status { font-size:13px; margin-top:10px; }
+    .ok { color:var(--ok); } .err { color:var(--err); }
+    .result { margin-top:12px; padding:12px; border-radius:10px; background:var(--cream); border:1px solid var(--border); font-family:ui-monospace,monospace; font-size:12px; word-break:break-all; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+    th,td { padding:10px 12px; border-bottom:1px solid var(--border); text-align:left; }
+    th { background:#F3EFE8; color:#4B5563; }
+    a { color:var(--gold); }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(199,166,91,.15); color:#9E7C2B; }
+    select { max-width:140px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔓 PII 복호화 · DB 저장</h1>
+    <p>
+      eruso Admin · <a href="/admin" style="color:#E9D4A8">시스템 관리</a>
+      · <span id="authState" class="badge">인증 확인 중…</span>
+    </p>
+  </header>
+  <main>
+    <div class="card">
+      <h2>사용자 PII 조회 · 수정 · DB 저장</h2>
+      <p class="desc">평문 수정 후 저장 시 서버가 AES 암호화(또는 비밀번호 bcrypt 해싱)해 DB를 교체합니다. 기존 비밀번호 해시는 복호화 불가 — 새 평문 입력 시 재설정만 가능합니다.</p>
+      <label for="userId">User ID / login_id</label>
+      <input id="userId" placeholder="예: 12 또는 user01" />
+      <div class="row"><button class="primary" id="btnUser">조회</button></div>
+      <div id="userOut"></div>
+      <div id="editBox" style="display:none;margin-top:8px">
+        <label>name</label><input id="f_name" />
+        <label>email</label><input id="f_email" />
+        <label>phone</label><input id="f_phone" />
+        <label>address</label><input id="f_address" />
+        <label>password (재설정 · 비우면 변경 안 함)</label>
+        <input id="f_password" type="password" autocomplete="new-password" placeholder="새 비밀번호 평문" />
+        <div class="row">
+          <button class="primary" id="btnSave">암호화·해싱 후 DB 저장</button>
+          <button class="ghost" id="btnMigOneDry">재암호화 미리보기</button>
+          <button class="ghost" id="btnMigOne">재암호화 저장</button>
+        </div>
+        <div id="saveOut"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>평문 → 암호문 테스트 · 필드 저장</h2>
+      <label for="plain">평문</label>
+      <input id="plain" placeholder="예: 1234" />
+      <div class="row">
+        <button class="primary" id="btnEncrypt">암호화(미리보기)</button>
+        <select id="saveField">
+          <option value="name">name</option>
+          <option value="email">email</option>
+          <option value="phone" selected>phone</option>
+          <option value="address">address</option>
+        </select>
+        <button class="primary" id="btnSaveField">선택 필드에 DB 저장</button>
+      </div>
+      <div id="encryptOut"></div>
+    </div>
+
+    <div class="card">
+      <h2>전체 DB 일괄 암호화/재암호화</h2>
+      <p class="desc">평문은 암호화, 기존 암호문은 현재 키로 재암호화해 저장합니다.</p>
+      <div class="row">
+        <button class="ghost" id="btnMigAllDry">전체 미리보기</button>
+        <button class="primary" id="btnMigAll">전체 DB 저장</button>
+      </div>
+      <div id="migOut"></div>
+    </div>
+  </main>
+  <script>
+    const API = "https://api.erum2026.co.kr/api";
+    let currentUserId = null;
+    function getAdminToken() {
+      try { return JSON.parse(localStorage.getItem("eruso_auth_admin") || "null")?.access_token || null; }
+      catch { return null; }
+    }
+    function authHeaders() {
+      const t = getAdminToken();
+      if (!t) throw new Error("관리자 로그인 필요 (/admin-login)");
+      return { "Content-Type":"application/json", "Authorization":"Bearer " + t };
+    }
+    async function api(path, opts={}) {
+      const res = await fetch(API + path, { ...opts, headers:{ ...authHeaders(), ...(opts.headers||{}) } });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : (data.detail?.message || res.statusText));
+      return data;
+    }
+    const authEl = document.getElementById("authState");
+    if (getAdminToken()) authEl.textContent = "관리자 세션 확인됨";
+    else { authEl.textContent = "로그인 필요"; authEl.style.background="#fee2e2"; authEl.style.color="#991b1b"; }
+
+    function fillEdit(data) {
+      currentUserId = data.id;
+      document.getElementById("editBox").style.display = "block";
+      document.getElementById("f_name").value = data.fields?.name?.plaintext || "";
+      document.getElementById("f_email").value = data.fields?.email?.plaintext || "";
+      document.getElementById("f_phone").value = data.fields?.phone?.plaintext || "";
+      document.getElementById("f_address").value = data.fields?.address?.plaintext || "";
+      document.getElementById("f_password").value = "";
+    }
+
+    document.getElementById("btnUser").onclick = async () => {
+      const out = document.getElementById("userOut");
+      out.innerHTML = '<div class="status">조회 중…</div>';
+      try {
+        const id = document.getElementById("userId").value.trim();
+        if (!id) throw new Error("ID 입력");
+        const path = /^\d+$/.test(id) ? "/admin/crypto/users/"+id : "/admin/crypto/users/by-login/"+encodeURIComponent(id);
+        const data = await api(path);
+        const rows = Object.entries(data.fields||{}).map(([k,v]) => {
+          let plain = v.plaintext;
+          if (k === "password") {
+            plain = v.set ? ("설정됨 " + (v.hash_prefix||"") + " · 복호화 불가") : "미설정";
+          }
+          return `<tr><td><b>${k}</b></td><td>${(plain??"-").toString().replace(/</g,"&lt;")}</td><td>${v.encrypted?"예":"아니오"}</td></tr>`;
+        }).join("");
+        out.innerHTML = `<div class="status ok">#${data.id} · ${data.login_id}</div><table><thead><tr><th>필드</th><th>평문</th><th>암호화</th></tr></thead><tbody>${rows}</tbody></table>`;
+        fillEdit(data);
+      } catch (e) {
+        out.innerHTML = `<div class="status err">${e.message}</div>`;
+        document.getElementById("editBox").style.display = "none";
+        currentUserId = null;
+      }
+    };
+
+    document.getElementById("btnSave").onclick = async () => {
+      if (!currentUserId) return alert("먼저 조회");
+      const newPw = document.getElementById("f_password").value.trim();
+      if (!confirm(newPw ? "PII + 비밀번호 재설정 저장?" : "암호화 후 DB 저장?")) return;
+      const out = document.getElementById("saveOut");
+      out.innerHTML = '<div class="status">저장 중…</div>';
+      try {
+        const body = {
+          name: document.getElementById("f_name").value,
+          email: document.getElementById("f_email").value,
+          phone: document.getElementById("f_phone").value,
+          address: document.getElementById("f_address").value,
+        };
+        if (newPw) body.password = newPw;
+        const data = await api("/admin/crypto/users/"+currentUserId, {
+          method:"PATCH",
+          body: JSON.stringify(body),
+        });
+        out.innerHTML = `<div class="status ok">${data.message}</div>`;
+        fillEdit(data.user);
+      } catch (e) { out.innerHTML = `<div class="status err">${e.message}</div>`; }
+    };
+
+    async function migrate(dryRun, userId) {
+      const out = document.getElementById("migOut");
+      out.innerHTML = '<div class="status">처리 중…</div>';
+      try {
+        const data = await api("/admin/crypto/users/migrate-encrypt", {
+          method:"POST",
+          body: JSON.stringify({ dry_run: dryRun, user_id: userId || null, fields:["name","email","phone","address"] }),
+        });
+        out.innerHTML = `<div class="status ok">${data.message}</div><div class="result">scanned ${data.scanned} · updated ${data.updated_users} · encrypted ${data.encrypted} · reencrypted ${data.reencrypted} · skipped ${data.skipped} · failed ${data.failed}</div>`;
+      } catch (e) { out.innerHTML = `<div class="status err">${e.message}</div>`; }
+    }
+    document.getElementById("btnMigOneDry").onclick = () => migrate(true, currentUserId);
+    document.getElementById("btnMigOne").onclick = () => { if (!currentUserId) return alert("먼저 조회"); if (confirm("재암호화 저장?")) migrate(false, currentUserId); };
+    document.getElementById("btnMigAllDry").onclick = () => migrate(true, null);
+    document.getElementById("btnMigAll").onclick = () => { if (confirm("전체 DB 저장?")) migrate(false, null); };
+
+    document.getElementById("btnEncrypt").onclick = async () => {
+      const out = document.getElementById("encryptOut");
+      out.innerHTML = '<div class="status">처리 중…</div>';
+      try {
+        const plaintext = document.getElementById("plain").value;
+        if (!plaintext) throw new Error("평문 입력");
+        const data = await api("/admin/crypto/encrypt", { method:"POST", body: JSON.stringify({ plaintext }) });
+        out.innerHTML = `<div class="result">${(data.ciphertext||"").replace(/</g,"&lt;")}</div>`;
+      } catch (e) { out.innerHTML = `<div class="status err">${e.message}</div>`; }
+    };
+
+    document.getElementById("btnSaveField").onclick = async () => {
+      const out = document.getElementById("encryptOut");
+      if (!currentUserId) return alert("먼저 사용자 조회");
+      const plaintext = document.getElementById("plain").value;
+      const field = document.getElementById("saveField").value;
+      if (!plaintext) return alert("평문 입력");
+      if (!confirm(`${field} DB 저장?`)) return;
+      out.innerHTML = '<div class="status">저장 중…</div>';
+      try {
+        const data = await api("/admin/crypto/users/"+currentUserId, {
+          method:"PATCH", body: JSON.stringify({ [field]: plaintext }),
+        });
+        const enc = await api("/admin/crypto/encrypt", { method:"POST", body: JSON.stringify({ plaintext }) });
+        out.innerHTML = `<div class="status ok">${data.message}</div><div class="result">${(enc.ciphertext||"").replace(/</g,"&lt;")}</div>`;
+        fillEdit(data.user);
+      } catch (e) { out.innerHTML = `<div class="status err">${e.message}</div>`; }
+    };
+  </script>
+</body>
+</html>

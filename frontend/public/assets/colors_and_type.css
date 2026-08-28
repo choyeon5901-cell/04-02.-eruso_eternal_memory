@@ -1,0 +1,251 @@
+/* ============================================
+   eruso Design System — Colors & Typography
+   eternal memory · 영원의 기억
+   ============================================ */
+
+/* ---------- Pretendard Variable ---------- */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url('fonts/PretendardVariable.woff2') format('woff2-variations');
+}
+
+/* ---------- Design Tokens ---------- */
+:root {
+  /* === Primary Navy === */
+  --eruso-navy-900: #1F3556;   /* Deepest — hero gradients */
+  --eruso-navy-800: #243F66;
+  --eruso-navy-700: #304D73;   /* Primary brand navy */
+  --eruso-navy-600: #3D5A80;
+  --eruso-navy-500: #4A6B96;
+  --eruso-navy-300: #8FA4C1;
+  --eruso-navy-100: #DCE5F3;
+  --eruso-navy-50:  #E8EDF2;
+
+  /* === Warm Gold (accent / CTA) === */
+  --eruso-gold-700: #A88845;
+  --eruso-gold-600: #C7A65B;   /* Primary CTA gold */
+  --eruso-gold-500: #C9A961;   /* Soft gold */
+  --eruso-gold-400: #D4B97A;
+  --eruso-gold-200: #E8D9B0;
+  --eruso-gold-100: #F3E9CE;
+
+  /* === Cream / Paper (warm neutrals) === */
+  --eruso-cream-50:  #FAF8F5;  /* Bright warm bg */
+  --eruso-cream-100: #F5F1E8;  /* Warm cream */
+  --eruso-cream-200: #F4EFE7;
+  --eruso-paper:     #F7F5F2;  /* Off-white */
+
+  /* === Cool Neutrals === */
+  --eruso-fog:       #E8EDF2;  /* Cool bluish bg */
+  --eruso-mist:      #F1F4F8;
+
+  /* === Soft Accents === */
+  --eruso-lavender-500: #A68EC7;   /* Active chip / spiritual */
+  --eruso-lavender-300: #C8B8DC;
+  --eruso-lavender-100: #EDE6F4;
+  --eruso-sage-500:    #8BA888;    /* Garden / nature */
+  --eruso-sage-300:    #B5C8B2;
+  --eruso-sage-100:    #E2EBE0;
+  --eruso-rose-500:    #C9A0A0;
+  --eruso-rose-100:    #F2E4E4;
+
+  /* === Brand Cyan (이루소 로고 시그니처) === */
+  --eruso-cyan-500: #20BFEE;       /* Logo accent — 영혼의 빛 */
+  --eruso-cyan-400: #5FCFF2;
+  --eruso-cyan-100: #D9F1FA;
+
+  /* === Ink (text) === */
+  --eruso-ink-900: #1F2937;    /* Primary text */
+  --eruso-ink-800: #2B2B2B;
+  --eruso-ink-700: #3A3A3A;
+  --eruso-ink-600: #4B5563;    /* Secondary text */
+  --eruso-ink-500: #6B7280;    /* Tertiary */
+  --eruso-ink-400: #9CA3AF;    /* Disabled */
+  --eruso-ink-300: #D1D5DB;    /* Border */
+  --eruso-ink-200: #E5E7EB;
+  --eruso-ink-100: #F3F4F6;
+
+  /* === Semantic === */
+  --eruso-success: #6B9B7A;
+  --eruso-warning: #D4A24C;
+  --eruso-danger:  #C25450;
+  --eruso-info:    #4A6B96;
+
+  /* === Glass (frosted card) === */
+  --eruso-glass-white:  rgba(255, 255, 255, 0.78);
+  --eruso-glass-strong: rgba(255, 255, 255, 0.88);
+  --eruso-glass-cream:  rgba(250, 248, 245, 0.72);
+  --eruso-glass-navy:   rgba(31, 53, 86, 0.65);
+  --eruso-glass-border: rgba(255, 255, 255, 0.55);
+
+  /* === Backgrounds === */
+  --eruso-bg-app:     #FAF8F5;     /* Default warm bg */
+  --eruso-bg-elev:    #FFFFFF;     /* Card bg */
+  --eruso-bg-cool:    #E8EDF2;     /* Cool section bg */
+  --eruso-bg-hero:    linear-gradient(135deg, #1F3556 0%, #2C4A6B 100%);
+  --eruso-bg-hero-warm: linear-gradient(135deg, #243F66 0%, #4A6B96 50%, #C7A65B 100%);
+  --eruso-divider-gold: linear-gradient(90deg, transparent, #C7A65B 50%, transparent);
+
+  /* === Spacing scale === */
+  --eruso-space-1: 4px;
+  --eruso-space-2: 8px;
+  --eruso-space-3: 12px;
+  --eruso-space-4: 16px;
+  --eruso-space-5: 20px;
+  --eruso-space-6: 24px;
+  --eruso-space-8: 32px;
+  --eruso-space-10: 40px;
+  --eruso-space-12: 48px;
+  --eruso-space-16: 64px;
+  --eruso-space-20: 80px;
+  --eruso-space-24: 96px;
+
+  /* === Radii === */
+  --eruso-r-xs: 4px;
+  --eruso-r-sm: 8px;
+  --eruso-r-md: 12px;
+  --eruso-r-lg: 16px;
+  --eruso-r-xl: 24px;
+  --eruso-r-2xl: 32px;
+  --eruso-r-full: 999px;
+
+  /* === Shadows (soft, multi-layered) === */
+  --eruso-shadow-xs: 0 1px 2px rgba(31, 53, 86, 0.04);
+  --eruso-shadow-sm: 0 2px 8px rgba(31, 53, 86, 0.06);
+  --eruso-shadow-md: 0 6px 18px rgba(31, 53, 86, 0.08), 0 1px 2px rgba(31, 53, 86, 0.04);
+  --eruso-shadow-lg: 0 12px 32px rgba(31, 53, 86, 0.10), 0 2px 6px rgba(31, 53, 86, 0.05);
+  --eruso-shadow-xl: 0 24px 56px rgba(31, 53, 86, 0.14), 0 4px 12px rgba(31, 53, 86, 0.06);
+  --eruso-shadow-glass: 0 8px 24px rgba(31, 53, 86, 0.10), inset 0 1px 0 rgba(255,255,255,0.5);
+  --eruso-shadow-gold: 0 4px 16px rgba(199, 166, 91, 0.28);
+
+  /* === Borders === */
+  --eruso-border: 1px solid var(--eruso-ink-200);
+  --eruso-border-soft: 1px solid rgba(31, 53, 86, 0.08);
+  --eruso-border-gold: 1px solid rgba(199, 166, 91, 0.45);
+  --eruso-border-glass: 1px solid rgba(255, 255, 255, 0.6);
+
+  /* === Typography family === */
+  --eruso-font-sans: 'Pretendard', 'Pretendard Variable', -apple-system, BlinkMacSystemFont,
+                     'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --eruso-font-serif: 'Pretendard', 'Apple SD Gothic Neo', serif;
+  --eruso-font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  /* === Semantic Type Scale === */
+  --eruso-display-1: 700 56px/1.15 var(--eruso-font-sans);    /* Hero display */
+  --eruso-display-2: 700 44px/1.2 var(--eruso-font-sans);
+  --eruso-h1: 700 36px/1.25 var(--eruso-font-sans);           /* Page title */
+  --eruso-h2: 600 28px/1.3 var(--eruso-font-sans);            /* Section */
+  --eruso-h3: 600 22px/1.35 var(--eruso-font-sans);           /* Subsection */
+  --eruso-h4: 600 18px/1.4 var(--eruso-font-sans);            /* Card title */
+  --eruso-body-lg: 400 17px/1.65 var(--eruso-font-sans);
+  --eruso-body: 400 15px/1.65 var(--eruso-font-sans);
+  --eruso-body-sm: 400 14px/1.6 var(--eruso-font-sans);
+  --eruso-caption: 400 12px/1.5 var(--eruso-font-sans);
+  --eruso-label: 500 13px/1.4 var(--eruso-font-sans);
+  --eruso-button: 500 15px/1 var(--eruso-font-sans);
+  --eruso-overline: 500 11px/1.2 var(--eruso-font-sans);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  font-family: var(--eruso-font-sans);
+  color: var(--eruso-ink-900);
+  background: var(--eruso-bg-app);
+  font-feature-settings: "ss01", "ss02", "tnum";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.011em;
+}
+
+/* ---------- Semantic Elements ---------- */
+.eruso-display-1 { font: var(--eruso-display-1); letter-spacing: -0.022em; }
+.eruso-display-2 { font: var(--eruso-display-2); letter-spacing: -0.02em; }
+.eruso-h1 { font: var(--eruso-h1); letter-spacing: -0.018em; }
+.eruso-h2 { font: var(--eruso-h2); letter-spacing: -0.014em; }
+.eruso-h3 { font: var(--eruso-h3); letter-spacing: -0.012em; }
+.eruso-h4 { font: var(--eruso-h4); letter-spacing: -0.01em; }
+.eruso-body-lg { font: var(--eruso-body-lg); }
+.eruso-body { font: var(--eruso-body); }
+.eruso-body-sm { font: var(--eruso-body-sm); }
+.eruso-caption { font: var(--eruso-caption); color: var(--eruso-ink-500); }
+.eruso-label { font: var(--eruso-label); color: var(--eruso-ink-600); }
+.eruso-overline {
+  font: var(--eruso-overline);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--eruso-gold-700);
+}
+
+/* ---------- Common Utilities ---------- */
+.eruso-card {
+  background: var(--eruso-bg-elev);
+  border-radius: var(--eruso-r-lg);
+  box-shadow: var(--eruso-shadow-md);
+  border: var(--eruso-border-soft);
+}
+
+.eruso-glass {
+  background: var(--eruso-glass-white);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: var(--eruso-border-glass);
+  border-radius: var(--eruso-r-lg);
+  box-shadow: var(--eruso-shadow-glass);
+}
+
+.eruso-divider-gold {
+  height: 1px;
+  background: var(--eruso-divider-gold);
+  border: none;
+}
+
+/* ---------- Buttons ---------- */
+.eruso-btn {
+  font: var(--eruso-button);
+  letter-spacing: -0.008em;
+  padding: 12px 24px;
+  border-radius: var(--eruso-r-sm);
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.eruso-btn-primary {
+  background: var(--eruso-gold-600);
+  color: white;
+  box-shadow: var(--eruso-shadow-gold);
+}
+.eruso-btn-primary:hover { background: var(--eruso-gold-700); transform: translateY(-1px); }
+.eruso-btn-primary:active { transform: translateY(0); }
+
+.eruso-btn-navy {
+  background: var(--eruso-navy-700);
+  color: white;
+}
+.eruso-btn-navy:hover { background: var(--eruso-navy-800); }
+
+.eruso-btn-ghost {
+  background: transparent;
+  color: var(--eruso-navy-700);
+  border: 1px solid var(--eruso-navy-100);
+}
+.eruso-btn-ghost:hover { background: var(--eruso-navy-50); }
+
+.eruso-btn-text {
+  background: transparent;
+  color: var(--eruso-ink-600);
+  padding: 8px 12px;
+  min-height: auto;
+}
+.eruso-btn-text:hover { color: var(--eruso-navy-700); }

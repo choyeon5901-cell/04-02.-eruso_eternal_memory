@@ -1,0 +1,8 @@
+# Speech recognition upgrade dependencies
+# Install inside the target project's Python virtual environment.
+faster-whisper==1.1.1
+pydub==0.25.1
+soundfile==0.12.1
+
+# Optional but useful for audio handling.
+numpy>=1.23,<3

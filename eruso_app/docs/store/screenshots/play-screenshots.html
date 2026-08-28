@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eruso Play Store Screenshots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy900: #1F3556;
+      --navy800: #2A4468;
+      --navy700: #355578;
+      --gold600: #C7A65B;
+      --gold500: #D4B76E;
+      --cream50: #FAF8F5;
+      --cream100: #F5F1E8;
+      --ink900: #1A1613;
+      --ink500: #7A716A;
+      --phone-w: 360px;
+      --phone-h: 780px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans Devanagari', sans-serif;
+      background: #0f1419;
+      color: #e8e4dc;
+      min-height: 100vh;
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,20,25,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(199,166,91,0.25);
+      padding: 16px 24px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    }
+    .toolbar h1 { font-size: 16px; font-weight: 700; margin-right: auto; color: var(--gold600); }
+    .lang-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+      background: transparent; color: #ccc; cursor: pointer; font-size: 13px;
+    }
+    .lang-btn.active { background: var(--gold600); color: var(--navy900); border-color: var(--gold600); font-weight: 700; }
+    .hint { font-size: 12px; color: #888; width: 100%; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 32px; padding: 32px 24px 80px;
+    }
+    .shot-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .shot-label { font-size: 12px; color: #aaa; letter-spacing: 0.05em; }
+    .phone {
+      width: var(--phone-w); height: var(--phone-h);
+      border-radius: 28px; overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 2px rgba(199,166,91,0.2);
+      position: relative; background: var(--cream50);
+    }
+    .status-bar {
+      height: 28px; background: var(--navy900);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; font-size: 10px; color: var(--cream100);
+    }
+    .hero {
+      background: linear-gradient(160deg, var(--navy900), var(--navy800), var(--navy700));
+      padding: 20px 18px 28px; color: var(--cream100); position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ''; position: absolute; width: 120px; height: 120px; border-radius: 50%;
+      background: var(--gold600); opacity: 0.12; top: -20px; right: -20px;
+    }
+    .logo { font-size: 13px; font-weight: 700; color: var(--gold600); margin-bottom: 12px; }
+    .hero h2 { font-size: 20px; line-height: 1.4; font-weight: 700; margin-bottom: 6px; position: relative; z-index: 1; }
+    .hero p { font-size: 12px; opacity: 0.85; position: relative; z-index: 1; }
+    .qa-card {
+      margin: -14px 14px 0; background: rgba(255,255,255,0.92);
+      border-radius: 14px; padding: 12px 8px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      box-shadow: 0 8px 24px rgba(31,53,86,0.15);
+      border: 1px solid rgba(199,166,91,0.2);
+    }
+    .qa-item { text-align: center; font-size: 9px; color: var(--ink900); padding: 6px 2px; }
+    .qa-icon { font-size: 18px; margin-bottom: 4px; }
+    .section-title { font-size: 11px; font-weight: 700; color: var(--ink500); padding: 16px 18px 8px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .memorial-card {
+      margin: 0 14px 10px; background: #fff; border-radius: 12px; padding: 14px;
+      border: 1px solid rgba(26,22,19,0.08);
+      display: flex; gap: 12px; align-items: center;
+    }
+    .memorial-thumb {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy700), var(--navy900));
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .memorial-name { font-size: 14px; font-weight: 700; color: var(--ink900); }
+    .memorial-sub { font-size: 10px; color: var(--ink500); margin-top: 2px; }
+    .tabbar {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 56px;
+      background: var(--navy900); display: flex; border-top: 1px solid rgba(199,166,91,0.22);
+    }
+    .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9px; color: #9CA3AF; gap: 3px; }
+    .tab.active { color: var(--gold600); }
+    .tab span:first-child { font-size: 16px; }
+    .body-pad { padding-bottom: 60px; }
+    .glass-form { margin: 16px; background: rgba(255,255,255,0.9); border-radius: 14px; padding: 16px; }
+    .field-label { font-size: 11px; color: var(--ink500); margin-bottom: 6px; }
+    .field { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #aaa; margin-bottom: 12px; }
+    .btn-gold { background: var(--gold600); color: var(--navy900); text-align: center; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 13px; margin-top: 4px; }
+    .stats { display: flex; gap: 8px; padding: 0 14px 12px; }
+    .stat { flex: 1; background: #fff; border-radius: 10px; padding: 10px; text-align: center; border: 1px solid rgba(0,0,0,0.06); }
+    .stat-num { font-size: 16px; font-weight: 800; color: var(--navy900); }
+    .stat-label { font-size: 9px; color: var(--ink500); }
+    .tabs-row { display: flex; gap: 6px; padding: 0 14px 10px; overflow: hidden; }
+    .pill { font-size: 10px; padding: 6px 10px; border-radius: 999px; background: #eee; color: var(--ink500); white-space: nowrap; }
+    .pill.active { background: var(--navy900); color: var(--cream100); }
+    .guest-entry { margin: 0 14px 8px; background: #fff; border-radius: 10px; padding: 12px; border-left: 3px solid var(--gold600); }
+    .guest-msg { font-size: 11px; color: var(--ink900); line-height: 1.5; margin-top: 6px; }
+    .guest-meta { font-size: 9px; color: var(--ink500); }
+    .plan-card { margin: 12px 14px; border-radius: 14px; padding: 14px; border: 2px solid var(--gold600); background: #fff; }
+    .plan-badge { font-size: 9px; background: #A83232; color: #fff; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-bottom: 6px; }
+    .plan-name { font-size: 15px; font-weight: 700; color: var(--ink900); }
+    .plan-price { font-size: 18px; font-weight: 800; color: var(--navy900); margin: 8px 0; }
+    .plan-feat { font-size: 10px; color: var(--ink500); line-height: 1.6; }
+    .settings-row { margin: 0 14px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid rgba(0,0,0,0.06); }
+    .settings-item { padding: 12px 14px; font-size: 12px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; }
+    .settings-item:last-child { border-bottom: none; }
+    .settings-val { color: var(--ink500); font-size: 11px; }
+    .feature-graphic {
+      width: var(--phone-w); height: calc(var(--phone-w) * 0.5);
+      border-radius: 16px; overflow: hidden;
+      background: linear-gradient(135deg, var(--navy900), #2d1f3d);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+    .fg-logo { font-size: 36px; margin-bottom: 8px; }
+    .fg-title { font-size: 22px; font-weight: 700; color: var(--cream100); line-height: 1.3; }
+    .fg-sub { font-size: 12px; color: var(--gold500); margin-top: 8px; }
+    @media print {
+      .toolbar { display: none; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .phone, .feature-graphic { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1>Eruso · Google Play Screenshots</h1>
+    <button class="lang-btn active" data-lang="ko">한국어</button>
+    <button class="lang-btn" data-lang="en">English</button>
+    <button class="lang-btn" data-lang="zh">简体中文</button>
+    <button class="lang-btn" data-lang="ja">日本語</button>
+    <button class="lang-btn" data-lang="hi">हिन्दी</button>
+    <p class="hint">각 폰 프레임을 우클릭 → 캡처, 또는 DevTools 디바이스 모드(1080×1920)로 스크린샷 저장. Play Console 권장: 최소 2장, 권장 8장.</p>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const COPY = {
+      ko: {
+        appName: "이루소 영원한 기억",
+        homeTitle: "안녕하세요, 동안 님\n오늘도 따뜻한 하루입니다",
+        homeSub: "소중한 기억을 영원히",
+        qa: ["AI 콘텐츠", "메시지", "예약", "내 추모관"],
+        myMemorials: "내 추모관",
+        deceased: "故 김영수 님",
+        deceasedSub: "1958 – 2024 · 추모관",
+        tabs: ["홈", "앨범", "커뮤니티", "내 정보"],
+        loginTitle: "다시 만나는 자리, 이루소",
+        loginSub: "소중한 기억을 영원히 담아드립니다",
+        loginId: "아이디",
+        loginPw: "비밀번호",
+        loginBtn: "로그인",
+        memorialTabs: ["추모록", "사진첩", "AI 영상", "삶", "기억 안내"],
+        statToday: "오늘", statTotal: "누적", statMsg: "추모록",
+        statVisit: "방문", statMessages: "메시지",
+        guestTitle: "추모 글 남기기",
+        guestSample: "항상 따뜻한 미소로 기억하겠습니다. 평안히 쉬세요.",
+        guestAuthor: "가족 · 홍길동",
+        planBadge: "인기",
+        planName: "기억의 공유",
+        planPrice: "₩9,900/월",
+        planFeat: "추모 공간 10개 · 사진 100장\n방명록 10,000건 · 가족 협업",
+        settingsTitle: "설정",
+        settingsLang: "언어", settingsLangVal: "한국어",
+        settingsPricing: "요금제", settingsPoints: "포인트",
+        fgTitle: "영원한 기억 속으로",
+        fgSub: "온라인 추모 플랫폼 · Eruso",
+        shots: ["01 홈", "02 로그인", "03 추모관", "04 방명록", "05 요금제", "06 설정", "07 피처 그래픽"]
+      },
+      en: {
+        appName: "Eruso Eternal Memory",
+        homeTitle: "Hello, Guest\nHave a warm day",
+        homeSub: "Cherish memories forever",
+        qa: ["AI content", "Messages", "Book", "My memorial"],
+        myMemorials: "My memorials",
+        deceased: "In memory of Kim Young-soo",
+        deceasedSub: "1958 – 2024 · Memorial",
+        tabs: ["Home", "Album", "Community", "Profile"],
+        loginTitle: "Meet again at Eruso",
+        loginSub: "We preserve precious memories forever",
+        loginId: "ID", loginPw: "Password", loginBtn: "Log in",
+        memorialTabs: ["Tributes", "Photos", "AI Video", "Life", "Memory guide"],
+        statToday: "Today", statTotal: "Total", statMsg: "Tributes",
+        statVisit: "visits", statMessages: "messages",
+        guestTitle: "Leave a tribute",
+        guestSample: "We will always remember your warm smile. Rest in peace.",
+        guestAuthor: "Family · Hong Gildong",
+        planBadge: "Popular",
+        planName: "Memories Shared",
+        planPrice: "₩9,900/mo",
+        planFeat: "10 memorial spaces · 100 photos\n10,000 guestbook · Family collab",
+        settingsTitle: "Settings",
+        settingsLang: "Language", settingsLangVal: "English",
+        settingsPricing: "Plans", settingsPoints: "Points",
+        fgTitle: "Into Eternal Memory",
+        fgSub: "Online memorial platform · Eruso",
+        shots: ["01 Home", "02 Login", "03 Memorial", "04 Guestbook", "05 Plans", "06 Settings", "07 Feature graphic"]
+      },
+      zh: {
+        appName: "Eruso 永恒记忆",
+        homeTitle: "您好，访客\n祝您温暖的一天",
+        homeSub: "永远珍藏美好回忆",
+        qa: ["AI 内容", "留言", "预约", "我的纪念馆"],
+        myMemorials: "我的纪念馆",
+        deceased: "已故 金永洙 先生",
+        deceasedSub: "1958 – 2024 · 纪念馆",
+        tabs: ["首页", "相册", "社区", "我的"],
+        loginTitle: "在 Eruso 再次相聚",
+        loginSub: "为您永远珍藏美好回忆",
+        loginId: "账号", loginPw: "密码", loginBtn: "登录",
+        memorialTabs: ["追思录", "相册", "AI 视频", "生平", "记忆指引"],
+        statToday: "今日", statTotal: "累计", statMsg: "追思录",
+        statVisit: "访问", statMessages: "消息",
+        guestTitle: "留下追思留言",
+        guestSample: "永远铭记您温暖的笑容。愿您安息。",
+        guestAuthor: "家人 · 洪吉童",
+        planBadge: "热门",
+        planName: "记忆共享",
+        planPrice: "₩9,900/月",
+        planFeat: "10个追思空间 · 100张照片\n10,000条留言 · 家庭协作",
+        settingsTitle: "设置",
+        settingsLang: "语言", settingsLangVal: "简体中文",
+        settingsPricing: "套餐", settingsPoints: "积分",
+        fgTitle: "走进永恒的记忆",
+        fgSub: "在线追思平台 · Eruso",
+        shots: ["01 首页", "02 登录", "03 纪念馆", "04 留言簿", "05 套餐", "06 设置", "07 特色图"]
+      },
+      ja: {
+        appName: "Eruso 永遠の記憶",
+        homeTitle: "こんにちは、ゲストさん\n暖かい一日を",
+        homeSub: "大切な思い出を永遠に",
+        qa: ["AIコンテンツ", "メッセージ", "予約", "マイ追悼館"],
+        myMemorials: "マイ追悼館",
+        deceased: "故 金永洙 様",
+        deceasedSub: "1958 – 2024 · 追悼館",
+        tabs: ["ホーム", "アルバム", "コミュニティ", "マイページ"],
+        loginTitle: "Erusoで再び出会う場所",
+        loginSub: "大切な思い出を永遠に残します",
+        loginId: "ID", loginPw: "パスワード", loginBtn: "ログイン",
+        memorialTabs: ["追悼録", "写真", "AI動画", "生涯", "記憶ガイド"],
+        statToday: "今日", statTotal: "累計", statMsg: "追悼録",
+        statVisit: "訪問", statMessages: "メッセージ",
+        guestTitle: "追悼の言葉を残す",
+        guestSample: "いつも温かい笑顔を忘れません。安らかにお眠りください。",
+        guestAuthor: "家族 · 洪吉童",
+        planBadge: "人気",
+        planName: "記憶の共有",
+        planPrice: "₩9,900/月",
+        planFeat: "追悼スペース10 · 写真100枚\nゲストブック1万件 · 家族協力",
+        settingsTitle: "設定",
+        settingsLang: "言語", settingsLangVal: "日本語",
+        settingsPricing: "料金プラン", settingsPoints: "ポイント",
+        fgTitle: "永遠の記憶へ",
+        fgSub: "オンライン追悼プラットフォーム · Eruso",
+        shots: ["01 ホーム", "02 ログイン", "03 追悼館", "04 ゲストブック", "05 プラン", "06 設定", "07 フィーチャー"]
+      },
+      hi: {
+        appName: "Eruso शाश्वत स्मृति",
+        homeTitle: "नमस्ते, अतिथि\nआपका दिन शुभ हो",
+        homeSub: "यादें हमेशा संजोएँ",
+        qa: ["AI सामग्री", "संदेश", "आरक्षण", "मेरा स्मारक"],
+        myMemorials: "मेरे स्मारक",
+        deceased: "स्व. किम यंग-सू",
+        deceasedSub: "1958 – 2024 · स्मारक",
+        tabs: ["होम", "एल्बम", "समुदाय", "प्रोफ़ाइल"],
+        loginTitle: "Eruso पर फिर मिलने का स्थान",
+        loginSub: "कीमती यादें हमेशा सुरक्षित रखें",
+        loginId: "ID", loginPw: "पासवर्ड", loginBtn: "लॉग इन",
+        memorialTabs: ["श्रद्धांजलि", "फ़ोटो", "AI वीडियो", "जीवन", "स्मृति मार्गदर्शन"],
+        statToday: "आज", statTotal: "कुल", statMsg: "श्रद्धांजलि",
+        statVisit: "विज़िट", statMessages: "संदेश",
+        guestTitle: "श्रद्धांजलि लिखें",
+        guestSample: "आपकी गर्म मुस्कान हमेशा याद रहेगी। शांति से विश्राम करें।",
+        guestAuthor: "परिवार · होंग गिलदोंग",
+        planBadge: "लोकप्रिय",
+        planName: "साझा स्मृतियाँ",
+        planPrice: "₩9,900/माह",
+        planFeat: "10 स्मारक · 100 फ़ोटो\n10,000 अतिथि पुस्त · परिवार सहयोग",
+        settingsTitle: "सेटिंग्स",
+        settingsLang: "भाषा", settingsLangVal: "हिन्दी",
+        settingsPricing: "योजनाएँ", settingsPoints: "पॉइंट्स",
+        fgTitle: "शाश्वत स्मृति में",
+        fgSub: "ऑनलाइन स्मारक मंच · Eruso",
+        shots: ["01 होम", "02 लॉगिन", "03 स्मारक", "04 अतिथि पुस्त", "05 योजना", "06 सेटिंग", "07 फ़ीचर ग्राफ़िक"]
+      }
+    };
+
+    let lang = "ko";
+
+    function tabBar(c, active = 0) {
+      const icons = ["🏠", "🖼", "💬", "👤"];
+      return `<div class="tabbar">${c.tabs.map((t, i) =>
+        `<div class="tab${i === active ? ' active' : ''}"><span>${icons[i]}</span>${t}</div>`
+      ).join("")}</div>`;
+    }
+
+    function statusBar() {
+      return `<div class="status-bar"><span>9:41</span><span>📶 🔋</span></div>`;
+    }
+
+    function renderHome(c) {
+      return `<div class="phone">${statusBar()}
+        <div class="hero"><div class="logo">eruso</div>
+          <h2>${c.homeTitle.replace(/\n/g, "<br>")}</h2>
+          <p>${c.homeSub}</p></div>
+        <div class="qa-card">${c.qa.map((q, i) =>
+          `<div class="qa-item"><div class="qa-icon">${["✨","💌","📅","🏛"][i]}</div>${q}</div>`
+        ).join("")}</div>
+        <div class="section-title">${c.myMemorials}</div>
+        <div class="memorial-card"><div class="memorial-thumb">🕯</div>
+          <div><div class="memorial-name">${c.deceased}</div><div class="memorial-sub">${c.deceasedSub}</div></div></div>
+        <div class="body-pad"></div>${tabBar(c, 0)}</div>`;
+    }
+
+    function renderLogin(c) {
+      return `<div class="phone">${statusBar()}
+        <div class="hero" style="min-height:200px"><div class="logo">eruso</div>
+          <h2>${c.loginTitle}</h2><p>${c.loginSub}</p></div>
+        <div class="glass-form">
+          <div class="field-label">${c.loginId}</div><div class="field">${c.loginId}...</div>
+          <div class="field-label">${c.loginPw}</div><div class="field">••••••••</div>
+          <div class="btn-gold">${c.loginBtn}</div>
+        </div>${tabBar(c)}</div>`;
+    }
+
+    function renderMemorial(c) {
+      return `<div class="phone">${statusBar()}
+        <div class="hero" style="padding-bottom:16px"><div class="logo">eruso</div>
+          <h2 style="font-size:17px">${c.deceased}</h2></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-num">12</div><div class="stat-label">${c.statToday} ${c.statVisit}</div></div>
+          <div class="stat"><div class="stat-num">1,248</div><div class="stat-label">${c.statTotal} ${c.statVisit}</div></div>
+          <div class="stat"><div class="stat-num">36</div><div class="stat-label">${c.statMsg}</div></div>
+        </div>
+        <div class="tabs-row">${c.memorialTabs.map((t, i) =>
+          `<span class="pill${i === 0 ? ' active' : ''}">${t}</span>`
+        ).join("")}</div>
+        <div class="guest-entry"><div class="guest-meta">${c.guestAuthor}</div>
+          <div class="guest-msg">${c.guestSample}</div></div>
+        <div class="body-pad"></div>${tabBar(c, 0)}</div>`;
+    }
+
+    function renderGuestbook(c) {
+      return `<div class="phone">${statusBar()}
+        <div class="hero" style="padding-bottom:14px"><h2 style="font-size:16px">${c.guestTitle}</h2></div>
+        <div class="glass-form">
+          <div class="field" style="min-height:80px">${c.guestSample}</div>
+          <div class="btn-gold">✉ ${c.tabs[0] === "首页" ? "发送" : lang === "ja" ? "登録" : lang === "hi" ? "भेजें" : lang === "en" ? "Send" : "등록하기"}</div>
+        </div>
+        <div class="section-title">${c.statMsg}</div>
+        <div class="guest-entry"><div class="guest-meta">${c.guestAuthor}</div>
+          <div class="guest-msg">${c.guestSample}</div></div>
+        <div class="body-pad"></div>${tabBar(c)}</div>`;
+    }
+
+    function renderPricing(c) {
+      return `<div class="phone">${statusBar()}
+        <div class="hero" style="padding-bottom:12px"><h2 style="font-size:16px">${c.settingsPricing}</h2></div>
+        <div class="plan-card"><span class="plan-badge">${c.planBadge}</span>
+          <div class="plan-name">${c.planName}</div>
+          <div class="plan-price">${c.planPrice}</div>
+          <div class="plan-feat">${c.planFeat.replace(/\n/g, "<br>")}</div></div>
+        <div class="body-pad"></div>${tabBar(c, 3)}</div>`;
+    }
+
+    function renderSettings(c) {
+      return `<div class="phone">${statusBar()}
+        <div class="hero" style="padding-bottom:12px"><h2>${c.settingsTitle}</h2></div>
+        <div class="settings-row">
+          <div class="settings-item">${c.settingsLang}<span class="settings-val">${c.settingsLangVal}</span></div>
+          <div class="settings-item">${c.settingsPricing}<span class="settings-val">→</span></div>
+          <div class="settings-item">${c.settingsPoints}<span class="settings-val">→</span></div>
+        </div>
+        <div class="body-pad"></div>${tabBar(c, 3)}</div>`;
+    }
+
+    function renderFeature(c) {
+      return `<div class="feature-graphic">
+        <div class="fg-logo">🕯</div>
+        <div class="fg-title">${c.fgTitle}</div>
+        <div class="fg-sub">${c.fgSub}</div>
+      </div>`;
+    }
+
+    function render() {
+      const c = COPY[lang];
+      const builders = [renderHome, renderLogin, renderMemorial, renderGuestbook, renderPricing, renderSettings, renderFeature];
+      document.getElementById("grid").innerHTML = builders.map((fn, i) =>
+        `<div class="shot-wrap"><div class="shot-label">${c.shots[i]} · ${c.appName}</div>${fn(c)}</div>`
+      ).join("");
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => { lang = btn.dataset.lang; render(); });
+    });
+    render();
+  </script>
+</body>
+</html>

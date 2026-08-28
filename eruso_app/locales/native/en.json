@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Eruso Eternal Memory",
+    "NSPhotoLibraryUsageDescription": "Gallery access is required to upload memorial photos."
+  },
+  "android": {
+    "app_name": "Eruso Eternal Memory"
+  }
+}

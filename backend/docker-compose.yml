@@ -1,0 +1,89 @@
+services:
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./uploads:/var/www/uploads:ro
+      - ./app/uploads:/var/www/app-uploads:ro
+      # 점검 안내 페이지 + maintenance.on 플래그 (백엔드 내려도 nginx만으로 표시)
+      - ./static:/var/www/static:ro
+    # 제사당 Vite(:1500/:1600)가 호스트에서 돌 때 컨테이너 → 호스트 프록시용
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=Asia/Seoul
+    restart: always
+    # backend 없이도 nginx 단독 기동 가능 (점검 페이지용)
+    # depends_on backend 제거: 재부팅 전 backend만 내려도 nginx 유지
+
+  backend:
+    build: .
+    ports:
+      - "1210:1210"
+    command: ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "1210", "--reload", "--reload-dir", "app"]
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    environment:
+      - TZ=Asia/Seoul
+      - DATABASE_URL=mysql+pymysql://user:password@db:3306/eruso_eternal_memory
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JESA_JWT_SECRET=${JESA_JWT_SECRET}
+      - KAKAO_REST_API_KEY=50e7216fc2ffc834343bfaf5228b8a22
+      # NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 은 env_file(.env)에서만 주입
+      # environment 에 빈 값으로 넣으면 .env 값을 덮어써서 네이버 로그인이 실패함
+      - TOSS_CLIENT_KEY=test_ck_d46qopOB89OEn1DjYdqdVZmM75y0
+      - TOSS_SECRET_KEY=test_sk_Gv6LjeKD8aK6eGEgbxXLVwYxAdXy
+      - TOSS_WEBHOOK_SECRET=9de5a3d7250fc9b7d6d5fb270ac7047648a7a24fe5531def335c3b69f0c6f2f1
+      - FRONTEND_BASE_URL=https://erum2026.co.kr
+      - INTERNAL_API_SECRET=eruso-internal-2025
+      # REPLICATE_API_TOKEN 은 env_file(.env)에서만 주입
+      # 저사양 오픈: API에 AI 복원 워커 임베드 끔 (필요 시 --profile ai-worker)
+      - PHOTO_RESTORE_WORKER_EMBEDDED=0
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 선택: 무거운 AI 복원을 API 프로세스와 분리
+  # 사용: docker compose --profile ai-worker up -d
+  restore-worker:
+    build: .
+    profiles: ["ai-worker"]
+    command: python -m app.workers.photo_restore_worker
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Seoul
+      - DATABASE_URL=mysql+pymysql://user:password@db:3306/eruso_eternal_memory
+      - PHOTO_RESTORE_WORKER_POLL_SEC=2
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:10.11
+    ports:
+      # 호스트에서 HeidiSQL로 접속할 때는 1240 포트를 사용합니다.
+      - "1240:3306"
+    volumes:
+      - ./db_data:/var/lib/mysql
+    restart: always
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uuser", "-ppassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      TZ: Asia/Seoul
+      MARIADB_DATABASE: eruso_eternal_memory
+      MARIADB_USER: user
+      MARIADB_PASSWORD: password
+      MARIADB_ROOT_PASSWORD: rootpassword
+    command: ["--default-time-zone=+09:00"]

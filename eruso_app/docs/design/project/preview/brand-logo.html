@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css">
+<style>
+  body { margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+  .pane { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .light { background: #FAF8F5; }
+  .dark { background: linear-gradient(135deg, #1F3556, #2C4A6B); }
+  .cap { margin-top: 14px; font: 500 11px/1 var(--eruso-font-sans); letter-spacing: .14em; text-transform: uppercase; }
+  .light .cap { color: #6B7280; }
+  .dark .cap { color: rgba(245,241,232,.6); }
+</style></head>
+<body>
+  <div class="pane light">
+    <img src="../assets/logo-eruso.svg" style="width: 200px"/>
+    <div class="cap">Primary · on light</div>
+  </div>
+  <div class="pane dark">
+    <img src="../assets/logo-eruso-light.svg" style="width: 200px"/>
+    <div class="cap">Inverted · on navy</div>
+  </div>
+</body></html>

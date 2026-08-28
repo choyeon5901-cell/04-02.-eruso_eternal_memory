@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>이루소 홈 — UI 시안 비교판</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy-deep: #0B1528;
+      --navy-900: #1F3556;
+      --navy-800: #243F66;
+      --navy-700: #304D73;
+      --gold: #C7A65B;
+      --gold-soft: #D4BC7A;
+      --cream: #F7F3EB;
+      --ink: #1A2332;
+      --muted: rgba(255,255,255,0.55);
+      --line: rgba(199,166,91,0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, #1a2d4a 0%, transparent 55%),
+        linear-gradient(165deg, #0a1220 0%, #121c2e 45%, #0d1624 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      padding: 40px 28px 80px;
+    }
+
+    .board-head {
+      max-width: 1280px;
+      margin: 0 auto 36px;
+    }
+    .board-head .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .board-head h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .board-head p {
+      max-width: 640px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: rgba(247,243,235,0.72);
+    }
+    .board-head .note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(199,166,91,0.9);
+    }
+
+    .variants {
+      display: flex;
+      gap: 36px;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .variant {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .variant-meta h2 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 26px;
+      font-weight: 500;
+    }
+    .variant-meta .tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--gold-soft);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .variant-meta p {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: rgba(247,243,235,0.65);
+      min-height: 62px;
+    }
+    .pick {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--cream);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .pick:hover, .pick.active {
+      background: var(--gold);
+      color: var(--navy-deep);
+      border-color: var(--gold);
+    }
+
+    /* Phone chrome */
+    .phone {
+      width: 320px;
+      height: 680px;
+      border-radius: 40px;
+      padding: 10px;
+      background: linear-gradient(145deg, #2a3548, #121820);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08),
+        0 40px 80px rgba(0,0,0,0.45);
+      position: relative;
+    }
+    .phone-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 32px;
+      overflow: hidden;
+      position: relative;
+      background: var(--navy-deep);
+    }
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 26px;
+      background: #0a0e14;
+      border-radius: 20px;
+      z-index: 20;
+    }
+    .status {
+      position: absolute;
+      top: 14px;
+      left: 22px;
+      right: 22px;
+      z-index: 15;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.02em;
+    }
+
+    /* shared UI bits */
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 16px;
+    }
+    .tabbar {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 18px;
+      height: 58px;
+      border-radius: 999px;
+      background: rgba(11,21,40,0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(199,166,91,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 12;
+      color: rgba(255,255,255,0.45);
+      font-size: 10px;
+    }
+    .tabbar .on { color: var(--gold-soft); }
+    .tabbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .tabbar i { font-style: normal; font-size: 15px; }
+
+    /* ——— A: Editorial ——— */
+    .a-screen {
+      height: 100%;
+      background:
+        radial-gradient(ellipse 90% 60% at 70% 20%, rgba(199,166,91,0.12), transparent 55%),
+        linear-gradient(180deg, #0B1528 0%, #162844 55%, #1a3050 100%);
+      padding: 58px 24px 90px;
+      display: flex;
+      flex-direction: column;
+    }
+    .a-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 36px;
+    }
+    .a-brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+    }
+    .a-brand small {
+      display: block;
+      font-family: Pretendard, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .a-lede {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 34px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .a-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 28px;
+      max-width: 240px;
+    }
+    .a-hero {
+      flex: 1;
+      border-radius: 28px;
+      overflow: hidden;
+      position: relative;
+      min-height: 280px;
+      background:
+        linear-gradient(160deg, rgba(11,21,40,0.15), rgba(11,21,40,0.75)),
+        radial-gradient(circle at 40% 35%, #8a9bb0 0%, #3a4a62 45%, #1a2740 100%);
+    }
+    .a-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 55% 40%, transparent 18%, rgba(11,21,40,0.55) 70%),
+        linear-gradient(180deg, transparent 40%, rgba(11,21,40,0.92) 100%);
+    }
+    .a-portrait {
+      position: absolute;
+      left: 50%;
+      top: 22%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 0 6px rgba(199,166,91,0.15);
+      background:
+        radial-gradient(circle at 40% 30%, #c4b8a8, #6a5e52 55%, #3d3540);
+      z-index: 2;
+    }
+    .a-hero-copy {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 22px;
+      z-index: 3;
+      text-align: center;
+    }
+    .a-hero-copy .name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 26px;
+      margin-bottom: 4px;
+    }
+    .a-hero-copy .dates {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold-soft);
+      margin-bottom: 14px;
+    }
+    .a-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(199,166,91,0.45);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .a-foot {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .a-foot button {
+      border: none;
+      background: none;
+      color: var(--gold-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ——— B: Immersive ——— */
+    .b-screen {
+      height: 100%;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(11,21,40,0.2) 0%, rgba(11,21,40,0.55) 45%, rgba(11,21,40,0.95) 100%),
+        radial-gradient(ellipse at 30% 25%, #9aa8b8 0%, #4a5a70 40%, #1a2838 75%);
+    }
+    .b-chrys {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -50px;
+      top: 80px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 40% 40%, rgba(199,166,91,0.35), transparent 55%),
+        radial-gradient(circle at 60% 55%, rgba(247,243,235,0.12), transparent 50%);
+      opacity: 0.7;
+      filter: blur(1px);
+    }
+    .b-top {
+      position: relative;
+      z-index: 2;
+      padding: 58px 22px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .b-word {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
+      letter-spacing: 0.06em;
+    }
+    .b-center {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      top: 38%;
+      transform: translateY(-50%);
+      z-index: 2;
+      text-align: center;
+    }
+    .b-center .whisper {
+      font-size: 11px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .b-center .name {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+    .b-center .line {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 12px;
+      opacity: 0.7;
+    }
+    .b-center .msg {
+      font-size: 14px;
+      color: rgba(247,243,235,0.75);
+      line-height: 1.6;
+    }
+    .b-actions {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 92px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .b-primary {
+      height: 52px;
+      border-radius: 16px;
+      border: none;
+      background: var(--gold);
+      color: var(--navy-deep);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .b-ghost {
+      height: 48px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ——— C: Premium minimal ——— */
+    .c-screen {
+      height: 100%;
+      background: var(--cream);
+      color: var(--ink);
+      padding: 58px 0 90px;
+      display: flex;
+      flex-direction: column;
+    }
+    .c-top {
+      padding: 0 24px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .c-brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 26px;
+      color: var(--navy-900);
+    }
+    .c-brand small {
+      display: block;
+      font-family: Pretendard, sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: #8a7a55;
+      text-transform: uppercase;
+    }
+    .c-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(31,53,86,0.12);
+      display: grid;
+      place-items: center;
+      color: var(--navy-900);
+      background: #fff;
+    }
+    .c-intro {
+      padding: 8px 24px 28px;
+    }
+    .c-intro h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 30px;
+      font-weight: 500;
+      color: var(--navy-900);
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+    .c-intro p {
+      font-size: 13px;
+      color: #6b7280;
+      line-height: 1.55;
+    }
+    .c-list {
+      flex: 1;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .c-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(31,53,86,0.06);
+      border: 1px solid rgba(31,53,86,0.04);
+    }
+    .c-card.primary {
+      background: linear-gradient(135deg, #1F3556, #304D73);
+      color: #fff;
+      box-shadow: 0 16px 40px rgba(31,53,86,0.22);
+      border: none;
+      padding: 18px;
+    }
+    .c-av {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 30%, #d2c6b6, #6d6358);
+      border: 1.5px solid rgba(199,166,91,0.7);
+    }
+    .c-card.primary .c-av {
+      width: 64px;
+      height: 64px;
+      border-color: var(--gold);
+    }
+    .c-meta { flex: 1; min-width: 0; }
+    .c-meta .label {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+    .c-card:not(.primary) .c-meta .label { color: #9a8b5c; }
+    .c-meta .nm {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
+      margin-bottom: 2px;
+    }
+    .c-card:not(.primary) .c-meta .nm { color: var(--navy-900); font-size: 18px; }
+    .c-meta .dt {
+      font-size: 11px;
+      opacity: 0.65;
+    }
+    .c-empty {
+      border: 1.5px dashed rgba(31,53,86,0.18);
+      background: transparent;
+      box-shadow: none;
+      justify-content: center;
+      color: #8b93a3;
+      font-size: 13px;
+      min-height: 72px;
+      border-radius: 22px;
+    }
+    .c-tabbar {
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(31,53,86,0.08);
+      color: #9ca3af;
+    }
+    .c-tabbar .on { color: var(--navy-900); }
+
+    .feedback {
+      max-width: 1280px;
+      margin: 48px auto 0;
+      padding: 24px;
+      border-radius: 20px;
+      border: 1px solid rgba(199,166,91,0.25);
+      background: rgba(255,255,255,0.03);
+    }
+    .feedback h3 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+    .feedback p {
+      font-size: 13px;
+      color: rgba(247,243,235,0.65);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .feedback textarea {
+      width: 100%;
+      min-height: 96px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.25);
+      color: var(--cream);
+      padding: 14px;
+      font: inherit;
+      resize: vertical;
+    }
+    .selected-label {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--gold-soft);
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="board-head">
+    <div class="eyebrow">Eruso · Home mockups · Round 1</div>
+    <h1>첫 화면에서 ‘돈을 낼 만한 공간’으로 보이게</h1>
+    <p>
+      현재 홈의 조밀한 슬롯 박스를 버리고, 여백·초상·브랜드가 먼저 읽히도록 세 가지 방향을 시안으로 올렸습니다.
+      구현은 하지 않았습니다. 마음에 드는 안을 고르거나, 섞고 싶은 포인트를 알려주세요.
+    </p>
+    <p class="note">원칙: 글래스 카드 남발 금지 · 이모지 없음 · 네이비+골드+국화 브랜드 유지 · 여백으로 프리미엄감</p>
+  </header>
+
+  <div class="variants">
+    <!-- A -->
+    <article class="variant" data-id="A">
+      <div class="variant-meta">
+        <h2>A. 에디토리얼 고요</h2>
+        <span class="tag">여백 · 한 장 포커스</span>
+        <p>브랜드와 짧은 카피 아래, 추모관 하나를 잡지 표지처럼. 빈 슬롯 박스가 없어 ‘상품 진열’ 느낌이 약해집니다.</p>
+        <button class="pick" type="button" data-pick="A">A 선택</button>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="a-screen">
+            <div class="a-top">
+              <div class="a-brand">이루소<small>eternal memory</small></div>
+              <div class="icon-btn">☰</div>
+            </div>
+            <div class="a-lede">기억하는<br/>가장 고요한 방법</div>
+            <p class="a-sub">오늘도 한 분의 이야기를 가까이 둡니다.</p>
+            <div class="a-hero">
+              <div class="a-portrait"></div>
+              <div class="a-hero-copy">
+                <div class="name">故 김영숙</div>
+                <div class="dates">1942 — 2024</div>
+                <div class="a-cta">추모관 들어가기 →</div>
+              </div>
+            </div>
+            <div class="a-foot">
+              <span>추모관 1 / 1</span>
+              <button type="button">+ 새 추모관</button>
+            </div>
+          </div>
+          <div class="tabbar">
+            <span class="on"><i>○</i>홈</span>
+            <span><i>□</i>앨범</span>
+            <span><i>△</i>커뮤니티</span>
+            <span><i>◇</i>내 정보</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- B -->
+    <article class="variant" data-id="B">
+      <div class="variant-meta">
+        <h2>B. 풀블리드 몰입</h2>
+        <span class="tag">분위기 · CTA 절제</span>
+        <p>화면 전체가 추모 공간. UI는 얇게 떠 있고, CTA는 하단에만. ‘앱 메뉴판’보다 ‘공간’으로 느껴지게 합니다.</p>
+        <button class="pick" type="button" data-pick="B">B 선택</button>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span>●●●</span></div>
+          <div class="b-screen">
+            <div class="b-chrys"></div>
+            <div class="b-top">
+              <div class="b-word">이루소</div>
+              <div class="icon-btn">☰</div>
+            </div>
+            <div class="b-center">
+              <div class="whisper">Eternal Memory</div>
+              <div class="name">故 김영숙</div>
+              <div class="line"></div>
+              <p class="msg">따뜻한 손길과<br/>조용한 미소가 남아 있는 곳</p>
+            </div>
+            <div class="b-actions">
+              <button class="b-primary" type="button">추모하기</button>
+              <button class="b-ghost" type="button">앨범 · 추모록</button>
+            </div>
+            <div class="tabbar">
+              <span class="on"><i>○</i>홈</span>
+              <span><i>□</i>앨범</span>
+              <span><i>△</i>커뮤니티</span>
+              <span><i>◇</i>내 정보</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- C -->
+    <article class="variant" data-id="C">
+      <div class="variant-meta">
+        <h2>C. 프리미엄 미니멀</h2>
+        <span class="tag">크림 캔버스 · 리스트</span>
+        <p>밝은 지면 + 큰 타이포. 추모관은 슬롯 그리드 대신 여유 있는 리스트. 주 카드 하나만 네이비로 강조합니다.</p>
+        <button class="pick" type="button" data-pick="C">C 선택</button>
+      </div>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="notch"></div>
+          <div class="status" style="color:#1a2332"><span>9:41</span><span>●●●</span></div>
+          <div class="c-screen">
+            <div class="c-top">
+              <div class="c-brand">이루소<small>eternal memory</small></div>
+              <div class="c-icon">☰</div>
+            </div>
+            <div class="c-intro">
+              <h3>당신의<br/>기억 공간</h3>
+              <p>조밀한 칸 대신, 한 분씩 또렷하게.</p>
+            </div>
+            <div class="c-list">
+              <div class="c-card primary">
+                <div class="c-av"></div>
+                <div class="c-meta">
+                  <div class="label">Memorial</div>
+                  <div class="nm">故 김영숙</div>
+                  <div class="dt">1942 — 2024 · 들어가기</div>
+                </div>
+              </div>
+              <div class="c-card c-empty">+ 새 추모관 만들기</div>
+            </div>
+            <div class="tabbar c-tabbar">
+              <span class="on"><i>○</i>홈</span>
+              <span><i>□</i>앨범</span>
+              <span><i>△</i>커뮤니티</span>
+              <span><i>◇</i>내 정보</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <section class="feedback">
+    <h3>피드백</h3>
+    <p>채팅에 예: 「A 베이스 + B의 하단 CTA」, 「C인데 헤더는 네이비」, 「여백 더 키워」처럼 적어 주시면 Round 2 시안을 이어가겠습니다.</p>
+    <textarea id="notes" placeholder="보완하고 싶은 점…"></textarea>
+    <div class="selected-label" id="selected">아직 선택 없음</div>
+  </section>
+
+  <script>
+    const label = document.getElementById("selected");
+    document.querySelectorAll(".pick").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pick").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        label.textContent = "선택: " + btn.dataset.pick + " — 채팅에 이 안 + 수정 포인트를 알려주세요.";
+      });
+    });
+  </script>
+</body>
+</html>

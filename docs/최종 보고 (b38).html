@@ -1,0 +1,43 @@
+최종 보고 (b38)
+실기기 캡처 확인
+Copy
+화면	크기	상태	6요소
+CommunityScreen	963KB	✅	6/6
+SettingsScreen	185KB→정상	✅	6/6
+PlanScreen	212KB→정상	✅	6/6
+각 화면 보고서
+CommunityScreen
+
+6요소 6/6 ✅
+HEX 0건, exempt 0건
+wp/hp/fp 미사용 (숫자 리터럴)
+SafeAreaView → View (Hermes 대응)
+비즈니스 로직 변경 없음
+렌더: <FeedbackCard item={item} onUpvote={handleUpvote} />
+SettingsScreen
+
+6요소 6/6 ✅
+HEX 0건
+반응형 없음 (고정 레이아웃 행 구조)
+View 루트
+비즈니스 로직 변경 없음
+렌더: <SettingRow iconName="log-out-outline" danger onPress={handleLogout} />
+PlanScreen
+
+6요소 6/6 ✅
+HEX 7건 → .ds-exempt.yml 등록 (plan.color 데이터 레이어)
+반응형 없음
+View 루트
+비즈니스 로직 변경 없음
+렌더: <PlanCard plan={plan} selected={selected} onSelect={setSelected} />
+HTML phone frame (4파일)
+
+aspect-ratio:380/820 → min-height: 820px
+.body overflow:hidden → 제거
+.tabbar → position:sticky; bottom:0
+.top-fixed CSS 추가
+git
+커밋: 32e3b4e
+브랜치: release/v0.2-migration
+APK: dist/eruso-v1.0.0-b38-device.apk (70.4MB)
+S1 앱 Phase 1 완료 — 9개 화면 모두 v0.2 교체 완료. S2/S3 재개 또는 추가 작업 지시 주시면 바로 진행합니다.

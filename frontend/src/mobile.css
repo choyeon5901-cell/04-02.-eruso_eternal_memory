@@ -1,0 +1,900 @@
+﻿/**
+ * mobile.css ??erum2026 諛섏쓳??紐⑤컮??理쒖쟻?? * ?ㅻ쭏?명룿 (<768px) + ?쒕툝由?(768px~1023px)
+ * 湲곗〈 而댄룷?뚰듃 ?몃씪???ㅽ????ㅻ쾭?쇱씠?쒖슜
+ */
+
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   怨듯넻 湲곕컲
+?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+* {
+  box-sizing: border-box;
+}
+
+/* 가로 스크롤 방지 — #root에 overflow 주면 문서와 이중 스크롤 유발 */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+#root {
+  max-width: 100%;
+}
+
+/* 공개 추모록 — 긴 문자열 줄바꿈·넘침 방지 */
+.public-guestbook-grid > .public-guestbook-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.public-guestbook-card__meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.public-guestbook-card__name,
+.public-guestbook-card__message,
+.guestbook-entry__name,
+.guestbook-entry__message {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.guestbook-entry {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.guestbook-entry__header {
+  min-width: 0;
+}
+
+.guestbook-entry__author {
+  min-width: 0;
+  flex: 1;
+}
+
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   LoginPage ??split layout 紐⑤컮??????먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+
+/* ?쒕툝由? 醫뚯륫 ?⑤꼸 40% ??36% */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .login-main--viewport {
+    grid-template-columns: minmax(220px, 32vw) minmax(0, 1fr);
+  }
+
+  .login-right-panel {
+    padding: 40px 28px !important;
+  }
+
+  /* 태블릿에서도 요금제 1열 · 높이 자동 */
+  .pkg-top-cards--plans {
+    grid-template-columns: 1fr !important;
+    align-items: start !important;
+  }
+
+  .login-right-panel--signup .login-glass-card,
+  .login-right-panel--signup .signup-glass-card--plans {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .login-right-panel--signup .signup-page--plans,
+  .login-right-panel--signup .signup-page--plans .signup-page__scroll {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+/* ?ㅻ쭏?명룿: 醫뚯륫 ?⑤꼸 ?④?, ?곗륫 ?⑤꼸 ?꾩껜??*/
+@media (max-width: 767px) {
+  /* LoginPage grid ???⑥씪 而щ읆 — doc-scroll(요금제)은 제외 */
+  main.login-main--viewport,
+  .login-main--viewport {
+    grid-template-columns: 1fr !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .login-main--doc-scroll {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* 醫뚯륫 釉뚮옖???⑤꼸 ?④? */
+  .login-brand-panel {
+    display: none !important;
+  }
+
+  .login-main--doc-scroll .login-brand-panel {
+    display: none !important;
+  }
+
+  /* ?곗륫 ?⑤꼸 紐⑤컮??理쒖쟻??*/
+  .login-right-panel {
+    padding: 0 !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+
+  .login-main--doc-scroll .login-right-panel,
+  .login-right-panel--doc-scroll {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .login-right-panel__scroll {
+    padding: 12px 16px 8px !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    flex: 1 1 auto !important;
+  }
+
+  .login-main--doc-scroll .login-right-panel__scroll,
+  .login-right-panel--doc-scroll .login-right-panel__scroll {
+    flex: none !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    justify-content: flex-start !important;
+  }
+
+  .login-right-panel--signup .login-right-panel__scroll {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    padding: 12px 16px 8px !important;
+  }
+
+  .login-main--doc-scroll .login-right-panel--signup .login-right-panel__scroll {
+    overflow: visible !important;
+  }
+
+  /* 글래스 카드 — 모바일 풀폭 플랫 */
+  .login-glass-card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0;
+    padding: 0 !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+  }
+
+  /* 회원가입: 카드가 뷰포트를 억지로 채우지 않음 (요금제 겹침/늘어남 방지) */
+  .login-right-panel--signup .login-glass-card {
+    flex: 0 0 auto !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .login-right-panel--signup .signup-page {
+    flex: 0 0 auto !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .login-right-panel--signup .signup-page__scroll {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .pkg-top-cards--plans {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .package-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    align-self: stretch !important;
+    box-sizing: border-box !important;
+  }
+
+  .package-card .pkg-price {
+    margin-top: 8px !important;
+  }
+
+  .signup-page__footer {
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 8px)) !important;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   UserHomePage 헤더 — 좁은 화면·태블릿(가로 포함)은 햄버거
+   - 세로/좁은 화면: max-width 1199
+   - 태블릿 가로: 폭이 넓어도 터치 기기면 햄버거 유지
+═══════════════════════════════════════════ */
+@media (max-width: 1199px),
+       ((orientation: landscape) and (hover: none) and (pointer: coarse) and (max-width: 1600px)) {
+  .user-home-nav-desktop { display: none !important; }
+  .user-home-nav-mobile { display: flex !important; align-items: center; }
+}
+
+@media (max-width: 767px) {
+  /* 브랜드명/구분선 숨김 */
+  .header-brand-name { display: none !important; }
+  .header-divider { display: none !important; }
+  .header-username { max-width: 72px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 11px !important; }
+
+  /* 헤더 패딩 축소 + 높이 고정 */
+  .user-home-header {
+    padding: 0 10px !important;
+    height: 52px !important;
+    overflow: hidden !important;
+  }
+
+  /* 카드 그리드 → 1컬럼 */
+  .room-card-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Hero 패딩 축소 */
+  .hero-section {
+    padding: 28px 16px 40px !important;
+  }
+
+  /* 콘텐츠 패딩 */
+  .content-wrapper {
+    padding: 0 16px !important;
+  }
+
+  /* 관리자 레이아웃: 메인 영역 전체폭 */
+  .admin-layout-shell {
+    flex-direction: column !important;
+  }
+  .admin-desktop-sidebar {
+    display: none !important;
+  }
+  .admin-layout-shell > main {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   UserHomePage ?ㅻ뜑 紐⑤컮??理쒖쟻???먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+@media (max-width: 767px) {
+  /* ?ㅻ뜑 ?⑤뵫 異뺤냼 */
+  header[class*="user-home"],
+  .user-home-header {
+    padding: 0 12px !important;
+  }
+
+  /* ?ㅻ퉬 踰꾪듉 ?띿뒪???④? */
+  .nav-btn-text {
+    display: none !important;
+  }
+
+  .nav-card-btn {
+    padding: 6px 8px !important;
+    gap: 0 !important;
+  }
+
+  /* 移대뱶 洹몃━????1而щ읆 */
+  .room-card-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  /* Hero ?⑤뵫 異뺤냼 */
+  .hero-section {
+    padding: 32px 16px 48px !important;
+  }
+
+  /* 肄섑뀗痢??⑤뵫 異뺤냼 */
+  .content-wrapper {
+    padding: 0 16px !important;
+  }
+}
+
+/* ?쒕툝由?*/
+@media (max-width: 1023px) and (min-width: 768px) {
+  .content-wrapper {
+    padding: 0 24px !important;
+  }
+
+  .room-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important;
+  }
+}
+
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   ConsultationPage 紐⑤떖
+?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+@media (max-width: 767px) {
+  /* ?곷떞 ??2而щ읆 ??1而щ읆 */
+  .consult-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* 紐⑤떖 ?꾩껜 ?덈퉬 */
+  .consult-modal-box {
+    border-radius: 2px;
+    max-height: 95vh !important;
+  }
+}
+
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   ServiceSelectPage
+?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+@media (max-width: 767px) {
+  .service-select-main {
+    padding: 88px 16px 60px !important;
+  }
+
+  /* 移대뱶 ?⑥씪 而щ읆 (minmax媛 320px?대씪 ?먮룞 泥섎━?섏?留??뺤떎?? */
+  .service-card-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   MemorialDetail / MemorialPublicView
+?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+@media (max-width: 767px) {
+  /* ?ㅻ뜑 ?ㅻ퉬 踰꾪듉 ?띿뒪???④? (?대? ?꾩씠肄섎쭔 ?쒖떆) */
+  .memorial-nav-btn span {
+    display: none;
+  }
+
+  /* 異붾え愿 蹂몃Ц ?⑤뵫 */
+  .memorial-content {
+    padding: 16px !important;
+  }
+}
+
+/* ?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??   怨듯넻: ?곗튂 理쒖쟻???먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧?먥븧??*/
+@media (max-width: 767px) {
+  /* 理쒖냼 ?곗튂 ?寃?44px */
+  button, a, [role="button"] {
+    min-height: 36px;
+  }
+
+  /* ?낅젰 ?꾨뱶 ?고듃 ?ш린 16px (iOS ?먮룞以?諛⑹?) */
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="tel"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MemorialDetail — 헤더 + 탭바 모바일 수정
+═══════════════════════════════════════════ */
+
+/* 태블릿·좁은 데스크톱 + 태블릿 가로모드: 햄버거 사이트맵
+   (가로 시 CSS 폭이 1200+가 되어도 터치 기기면 햄버거 유지) */
+@media (max-width: 1199px),
+       ((orientation: landscape) and (hover: none) and (pointer: coarse) and (max-width: 1600px)) {
+  .memorial-nav-desktop { display: none !important; }
+  .memorial-nav-mobile { display: flex !important; align-items: center; }
+}
+
+@media (max-width: 767px) {
+  /* NAV 바 패딩/높이 축소 */
+  .memorial-nav-bar {
+    padding: 0 12px !important;
+    height: 50px !important;
+  }
+
+  /* 브랜드 텍스트 숨김 ("기억 속으로" 넘침 원인) */
+  .memorial-brand-text {
+    display: none !important;
+  }
+
+  /* 로고 박스 축소 */
+  .memorial-nav-bar > div:first-child > div:first-child {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 2px;
+  }
+  .memorial-nav-bar > div:first-child > div:first-child span {
+    font-size: 15px !important;
+  }
+
+  /* 탭바 패딩 축소 + 가로 스크롤 */
+  .memorial-tab-bar {
+    padding: 0 8px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  /* 탭 버튼 글자/높이 축소 */
+  .memorial-tab-bar button {
+    font-size: 12px !important;
+    padding: 0 10px !important;
+    height: 40px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 홈 히어로: 가로 flex가 제목 폭을 1글자로 압축하던 버그 수정 */
+  .memorial-home-section {
+    padding: 16px 14px 72px !important;
+  }
+
+  .memorial-home-hero {
+    border-radius: 2px;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .memorial-home-hero-inner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    flex-wrap: nowrap !important;
+    padding: 20px 18px !important;
+    gap: 14px !important;
+  }
+
+  .memorial-home-hero-portrait {
+    width: 72px !important;
+    height: 72px !important;
+  }
+
+  .memorial-home-hero-copy {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .memorial-home-hero-copy h2 {
+    font-size: 20px !important;
+    line-height: 1.4 !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+    white-space: normal !important;
+  }
+
+  .memorial-home-hero-actions {
+    width: 100% !important;
+    flex-shrink: 1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .memorial-home-hero-actions a,
+  .memorial-home-hero-actions button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 배경영상 / 사진첩 / 사진스타일 모바일 패딩 */
+  .bg-video-section {
+    padding: 20px 14px 64px !important;
+  }
+
+  .bg-video-section h2 {
+    font-size: 22px !important;
+    word-break: keep-all !important;
+  }
+
+  .bg-hero-type-card {
+    padding: 14px !important;
+  }
+
+  .photo-album-panel header {
+    padding: 20px 16px 16px !important;
+  }
+
+  .photo-album-panel header h2 {
+    font-size: 22px !important;
+  }
+
+  .photo-album-panel .portrait-frame,
+  .photo-album-panel .photo-upload-compact {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MemorialPublicView — 공개 추모관 모바일
+═══════════════════════════════════════════ */
+@media (max-width: 767px) {
+  .public-memorial-header {
+    padding: 0 10px !important;
+    height: 52px !important;
+    gap: 6px !important;
+  }
+
+  .public-memorial-brand {
+    display: none !important;
+  }
+
+  .public-memorial-actions {
+    gap: 4px !important;
+    max-width: calc(100% - 56px) !important;
+  }
+
+  .public-memorial-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .public-action-label {
+    display: none !important;
+  }
+
+  .public-memorial-actions button,
+  .public-memorial-actions a {
+    padding: 8px 10px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  .public-nav-chip {
+    padding: 8px !important;
+    gap: 0 !important;
+    border-radius: 2px;
+  }
+
+  .public-action-primary {
+    padding: 8px 12px !important;
+    border-radius: 2px;
+  }
+
+  .public-memorial-hero {
+    writing-mode: horizontal-tb !important;
+    /* height는 JS 슬롯/펼침이 제어 — auto로 덮어쓰지 않음 */
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .public-memorial-hero,
+  .public-memorial-hero * {
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+  }
+
+  .public-hero-slot {
+    width: 100%;
+  }
+
+  .public-hero-desc {
+    display: none !important;
+  }
+
+  .public-life-story {
+    padding: 40px 16px !important;
+  }
+
+  .public-life-story h2 {
+    font-size: 22px !important;
+    word-break: keep-all !important;
+    line-height: 1.35 !important;
+  }
+
+  /* 통계 2x2 + 줄바꿈 방지 */
+  .public-stats-section {
+    padding: 0 14px 28px !important;
+  }
+
+  .public-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 12px 8px !important;
+    gap: 0 !important;
+  }
+
+  .public-stats-grid > div {
+    padding: 14px 8px !important;
+    border-right: none !important;
+  }
+
+  .public-stats-grid > div:nth-child(odd) {
+    border-right: 1px solid rgba(31, 53, 86, 0.1) !important;
+  }
+
+  .public-stats-grid > div:nth-child(-n+2) {
+    border-bottom: 1px solid rgba(31, 53, 86, 0.1) !important;
+  }
+
+  .public-guestbook {
+    padding: 36px 14px !important;
+  }
+
+  .public-guestbook h2 {
+    font-size: 22px !important;
+  }
+
+  .public-guestbook-form {
+    padding: 18px !important;
+  }
+
+  .public-guestbook-form-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .public-guestbook-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   Admin — mobile.css는 최소 유지
+   레이아웃 SoT: admin.css + docs/admin-ui-ux-spec.md
+═══════════════════════════════════════════ */
+.admin-consult-results {
+  min-height: 280px;
+}
+
+/* 햄버거 드로어 — 인페이지 fixed (body portal 잔여 문제 방지) */
+.mobile-sitemap-drawer {
+  pointer-events: auto !important;
+  z-index: 100000 !important;
+  position: fixed !important;
+  inset: 0 !important;
+}
+
+.mobile-sitemap-panel,
+.mobile-sitemap-tile,
+.mobile-sitemap-hamburger {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+
+.mobile-sitemap-tile-label,
+.mobile-sitemap-tile-icon {
+  pointer-events: none !important;
+}
+
+.mobile-sitemap-tile-icon svg {
+  display: block;
+  color: #304D73;
+}
+
+/* 공개 추모관 히어로 — 슬롯 고정(아래 콘텐츠 밀림 방지) */
+.public-hero-slot {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.public-memorial-hero.is-expanded {
+  overscroll-behavior: contain;
+}
+
+.public-memorial-root.is-hero-interacting {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.public-memorial-hero.is-expanded .public-hero-bg-fill {
+  /* 펼침 시에도 템플릿 배경 유지 */
+  background-color: var(--pub-navy, #1F3556);
+}
+
+.public-hero-bg-image {
+  object-fit: cover !important;
+  object-position: center center !important;
+}
+.public-hero-bg-image--plane {
+  object-fit: fill !important;
+}
+
+/* ═══════════════════════════════════════════
+   MemorialDetail — 모바일 가로 잘림 방지
+═══════════════════════════════════════════ */
+.memorial-detail-footer {
+  box-sizing: border-box;
+}
+
+@media (max-width: 767px) {
+  .page-shell.detail-page-shell {
+    --detail-side-gap: 24px;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    overflow-x: clip !important;
+    box-sizing: border-box !important;
+  }
+
+  .memorial-detail-footer {
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+  }
+
+  .detail-page-shell .content-grid,
+  .detail-page-shell .kiosk-panel,
+  .detail-page-shell > .kiosk-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    min-width: 0 !important;
+  }
+
+  .detail-page-shell .content-grid > .panel,
+  .detail-page-shell .content-grid > div,
+  .detail-page-shell .content-grid .panel {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .schedule-layout-grid,
+  .list-hub-grid {
+    grid-template-columns: 1fr !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .schedule-form-card,
+  .schedule-list-card,
+  .list-section-card {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 16px !important;
+  }
+
+  .schedule-form-card .split-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .responsive-table-shell,
+  .compact-list-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .responsive-table-shell .room-table,
+  .compact-list-table .room-table {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  /* 부모 padding만 상쇄 — 100vw 사용 금지 (스크롤바/클리핑 유발) */
+  .memorial-detail-footer {
+    width: calc(100% + 24px) !important;
+    max-width: none !important;
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    margin-bottom: 0 !important;
+    padding: 28px 16px 40px !important;
+  }
+
+  .memorial-detail-footer-meta {
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   로그인 가로모드 — 짧은 높이에서 브랜드가 폼을 밀어내지 않게
+═══════════════════════════════════════════════════════════ */
+@media (orientation: landscape) and (max-height: 560px) {
+  html:has(.login-main--viewport):has(.global-display-guide) .login-main--viewport,
+  .login-main--viewport {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    width: 100% !important;
+    height: calc(100dvh - max(26px, calc(20px + env(safe-area-inset-bottom, 0px)))) !important;
+    max-height: calc(100dvh - max(26px, calc(20px + env(safe-area-inset-bottom, 0px)))) !important;
+    overflow: hidden !important;
+  }
+
+  .login-brand-panel,
+  .login-brand-panel--viewport,
+  .login-main--doc-scroll .login-brand-panel {
+    display: none !important;
+  }
+
+  .login-right-panel,
+  .login-right-panel--signup {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    justify-content: flex-start !important;
+  }
+
+  .login-right-panel__scroll {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 8px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)) !important;
+    justify-content: flex-start !important;
+  }
+
+  .login-glass-card,
+  .login-glass-card--auth {
+    max-width: 560px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+  }
+
+  .global-display-guide {
+    min-height: 22px;
+    padding: 3px 12px max(3px, env(safe-area-inset-bottom, 3px));
+  }
+
+  .global-display-guide a,
+  .global-display-guide button {
+    font-size: 12px !important;
+  }
+}
+
+/* 가로 + 중간 높이: 2열 유지. 혜택은 숨기지 않고 압축 */
+@media (orientation: landscape) and (min-height: 561px) and (max-height: 720px) {
+  .login-main--viewport {
+    grid-template-columns: minmax(200px, 32%) minmax(0, 1fr) !important;
+  }
+
+  .login-brand-panel__footer {
+    display: none !important;
+  }
+
+  .login-brand-panel__title {
+    font-size: 16px !important;
+    line-height: 1.32 !important;
+  }
+
+  .login-brand-panel__desc,
+  .login-brand-benefit__desc {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  .login-brand-benefit__title {
+    font-size: 13px !important;
+  }
+
+  .login-brand-panel--viewport {
+    padding: 12px 14px !important;
+  }
+
+  .login-brand-panel__body {
+    overflow-y: auto !important;
+    justify-content: safe center !important;
+    gap: 10px !important;
+  }
+
+  .login-right-panel__scroll {
+    overflow-y: auto !important;
+    padding: 10px 16px !important;
+  }
+}

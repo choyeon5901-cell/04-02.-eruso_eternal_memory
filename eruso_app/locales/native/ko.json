@@ -1,0 +1,9 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "이루소 영원한 기억",
+    "NSPhotoLibraryUsageDescription": "추모 사진 업로드를 위해 갤러리 접근 권한이 필요합니다."
+  },
+  "android": {
+    "app_name": "이루소 영원한 기억"
+  }
+}

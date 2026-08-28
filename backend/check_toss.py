@@ -1,0 +1,1 @@
+﻿import os; v=os.getenv('TOSS_CLIENT_KEY','MISSING'); print('VALUE:', repr(v))

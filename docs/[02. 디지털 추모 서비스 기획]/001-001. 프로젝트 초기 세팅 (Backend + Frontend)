@@ -1,0 +1,54 @@
+001-001. 프로젝트 초기 세팅 (Backend + Frontend)
+
+============================================================================
+■ 프로젝트 폴더 구조
+
+C:\GitHub\eruso_eternal-memory
+
+├── backend
+├── frontend
+├── docs
+└── README.md
+============================================================================
+
+============================================================================
+■ 전체 구조 (실전형)
+
+project-root/
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── api/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── core/
+│   ├── requirements.txt
+│   └── .env
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   └── App.js
+│   └── package.json
+│
+└── docker-compose.yml (선택)
+============================================================================
+============================================================================
+■ 폴더 생성 (명령어 그대로 실행)
+
+cd C:\GitHub\eruso_eternal-memory
+
+mkdir backend
+mkdir frontend
+mkdir docs
+============================================================================
+
+폴더 생성 (명령어 그대로 실행)
+cd C:\GitHub\eruso_eternal-memory
+
+mkdir backend
+mkdir frontend
+mkdir docs
